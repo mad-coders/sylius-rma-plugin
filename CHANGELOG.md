@@ -11,6 +11,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ### Changed
 
+- **Upgrade guide and docs for 2.0**: UPGRADE.md gains "UPGRADE FROM 1.x TO 2.0" (workflow
+  migration, template-event to Twig hook table, removed bridge events and templates, behaviour
+  changes); README and AGENTS.md describe the Sylius 2 line. The 2.0-only ADRs are renumbered to
+  0015 (Symfony Workflow) and 0016 (Twig hooks) so they no longer share numbers with the 1.x
+  ADRs 0013 (Gotenberg) and 0014 (grace periods)
+  ([#82](https://github.com/mad-coders/sylius-rma-plugin/issues/82)).
 - **Sylius 2 line begins (2.0 branch)**: the plugin now targets `sylius/sylius ^2.2`
   (Symfony ^6.4 || ^7.x, PHP ^8.2). The migration is tracked in
   [docs/upgrade-sylius-2/ROADMAP.md](docs/upgrade-sylius-2/ROADMAP.md); phases 1-8 are done,
@@ -102,6 +108,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ### Security
 
+- **Admin routes follow the configured admin path**: the plugin's admin routes are imported
+  under `/%sylius_admin.path_name%` (Sylius' `SYLIUS_ADMIN_ROUTING_PATH_NAME`) instead of a
+  fixed `/admin`, so they are always covered by the admin firewall and its access control. URLs
+  are unchanged for shops on the default `admin` path
+  ([#82](https://github.com/mad-coders/sylius-rma-plugin/issues/82)).
 - Carried up from the 1.3 line (rc.4): the three return/withdrawal security fixes below
   ([#26](https://github.com/mad-coders/sylius-rma-plugin/issues/26),
   [#27](https://github.com/mad-coders/sylius-rma-plugin/issues/27),

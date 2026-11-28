@@ -202,8 +202,9 @@ class Product extends BaseProduct implements NonReturnableProductInterface
 ```
 
 Then run the plugin migration (it adds the `non_returnable` column to `sylius_product`). The
-checkbox is added to the admin product form automatically (a form-type extension, rendered via the
-`sylius.admin.product.tab_details` template event) once the model implements the interface. To
+checkbox is added to the admin product form automatically (a form-type extension, rendered in the
+`sylius_admin.product.{create,update}.content.form.sections.general` Twig hooks) once the model
+implements the interface. To
 source the flag from somewhere other than the product entity, replace
 [`ProductReturnabilityCheckerInterface`](#customizations).
 
@@ -236,8 +237,9 @@ for grace periods to apply; a checker that does not implement it keeps the base 
 ## Returns state machine
 
 Every return form is an `OrderReturn` entity driven by a single
-[winzou state machine](src/Resources/config/config.yml) (graph `return_status`,
-property `orderReturnStatus`). A form is created in `draft` and then moves through the
+[Symfony Workflow state machine](src/Resources/config/config.yml) (workflow `return_status`,
+property `orderReturnStatus`), used through the Sylius state-machine abstraction
+(`Sylius\Abstraction\StateMachine\StateMachineInterface`). A form is created in `draft` and then moves through the
 graph depending on whether the customer is filing a **return** or **withdrawing**
 (cancelling) a pre-shipment order. The same graph also carries the admin-side resolution
 of a withdrawal request.
@@ -319,12 +321,13 @@ stateDiagram-v2
 
 ### Transitions and notifications
 
-Several transitions fire `after` callbacks (changelog updates and customer e-mails),
-configured in [`config.yml`](src/Resources/config/config.yml). The `withdraw` transition uses
-winzou `from`-filtered callbacks so the instant (customer) and admin-approved cases send different
-notifications:
+Several transitions trigger follow-up work (changelog updates and customer e-mails) through
+`workflow.return_status.completed.<transition>` listeners in
+`Madcoders\SyliusRmaPlugin\Workflow\OrderReturnWorkflowSubscriber`. The `withdraw` transition is
+declared from both `draft` and `withdrawal_request`; the listener branches on the from-place so
+the instant (customer) and admin-approved cases send different notifications:
 
-| Transition | From | To | After callback |
+| Transition | From | To | Follow-up (workflow listener) |
 | :--- | :--- | :--- | :--- |
 | `new` | `draft` | `new` | - |
 | `complete` | `new` | `completed` | changelog update |
