@@ -84,9 +84,9 @@ without red on the PR (gated jobs skipped); 7 phase issues open.
 Goal: `composer update` resolves against `sylius/sylius ^2.2` and the regenerated
 `tests/Application` kernel boots (`cache:clear -e test`) with the plugin enabled.
 
-- [ ] Finish `composer.json` alignment with PluginSkeleton `2.0` branch; delete and
-      regenerate `composer.lock`.
-- [ ] Regenerate `tests/Application` from PluginSkeleton 2.0 layout: new `Kernel.php`,
+- [x] Finish `composer.json` alignment with PluginSkeleton `2.0` branch (PR #44; the plugin
+      ships no `composer.lock`, library convention).
+- [x] Regenerate `tests/Application` from PluginSkeleton 2.0 layout (PR #44): new `Kernel.php`,
       `config/bundles.php` (drop FOSRestBundle, JMSSerializerBundle, BazingaHateoasBundle,
       SonataBlockBundle, ApiPlatform Core bridge, winzou; add Symfony UX bundles:
       TwigComponent, LiveComponent, StimulusBundle, TurboBundle, and
@@ -110,9 +110,8 @@ Goal: `composer update` resolves against `sylius/sylius ^2.2` and the regenerate
       scaffolds an unwanted root app on `composer update`. The 1.x line never used it. Also
       dropped `polishsymfonycommunity/symfony-mocker-container`; the 2.0 skeleton uses a
       bare `MicroKernelTrait` and the standard test container (no MockerContainer).
-- [ ] Migrate `phpunit.xml.dist` to the PHPUnit 10 schema; align Makefile and
-      `behat.yml.dist` paths with the regenerated app. (Deferred: paired with P3/P8 when the
-      suites run.)
+- [x] Migrate `phpunit.xml.dist` to the PHPUnit 10 schema (PR #46); Makefile and
+      `behat.yml.dist` paths aligned when the suites ran (PRs #46, #63).
 
 Definition of done: `composer validate` and `composer update` succeed (done);
 `(cd tests/Application && bin/console cache:clear -e test)` succeeds with the plugin
@@ -207,10 +206,12 @@ workflow subscriber delegates to them):
       was intended.
 - [x] Default adapter is `symfony_workflow`; the graph resolves without an explicit
       `graphs_to_adapters_mapping` entry.
-- [ ] Smoke-test the `_sylius.state_machine` admin transition routes end to end
-      (cancel, complete, fallback_to_return) - deferred to the phase 6 admin walkthrough
-      (needs the admin UI; routes register and the graph dumps).
-- [x] ADR `docs/adr-log/0013-symfony-workflow-state-machine.md` recorded, superseding 0004.
+- [x] Smoke-test the `_sylius.state_machine` admin transition routes end to end
+      (cancel, complete, fallback_to_return): covered by Behat through the admin buttons that
+      call `applyStateMachineTransitionAction` - `managing_return_status.feature` (complete,
+      cancel from `new` and `draft`) and `managing_withdrawal_resolution.feature` (withdraw,
+      fallback_to_return).
+- [x] ADR `docs/adr-log/0015-symfony-workflow-state-machine.md` recorded, superseding 0004.
 
 Definition of done: no winzou config remains (done); `bin/console workflow:dump
 return_status` shows the graph (verified); unit tests cover the subscriber's subscription
@@ -261,11 +262,17 @@ plus re-enabling the `fixtures` CI gate.
 - [x] Fixtures: `sylius:fixtures:load default` completes via both the migrate path and the
       CI `schema:create` path; the plugin fixtures load (1 return, 4 reasons, 2 consents).
 - [x] `fixtures` CI gate removed.
-- [ ] Deferred to phase 6: `templates: "@SyliusAdmin\Crud"` in the admin routing still points
-      at the Sylius 1 crud template dir. It does not affect routing/grids/fixtures (only
-      rendering), so it is updated with the admin template rewrite when it can be render-tested.
-- [ ] Deferred to phase 8: the guest auth-code security flow is covered end to end by the
-      Behat shop suites; a firewall-level review lands with the Behat rework.
+- [x] Deferred to phase 6: `templates: "@SyliusAdmin\Crud"` in the admin routing replaced by
+      `@SyliusAdmin\shared\crud` in PR #48 (render-tested on the running admin).
+- [x] Deferred to phase 8: the guest auth-code security flow is covered end to end by the
+      Behat shop suites (`authentication_as_guest.feature`, `submit_return_form_as_guest.feature`,
+      `printing_return_form.feature` no-session case). Firewall-level review (#82): the plugin
+      defines no firewall or `access_control` of its own; shop routes run under the shop
+      firewall and are authorized by the session auth code plus voters (ADR 0005). Finding: the
+      admin routes were imported with a hard-coded `/admin` prefix, so a shop that changes
+      `SYLIUS_ADMIN_ROUTING_PATH_NAME` would have the plugin's admin pages outside the admin
+      firewall. Fixed by prefixing them with `/%sylius_admin.path_name%`, like Sylius' own admin
+      routes.
 
 Definition of done: all routes register; all five grids load; migrations plus schema
 validate clean; fixtures load; `fixtures` CI gate removed. **All met.**
@@ -278,7 +285,7 @@ usage replaced with sylius/twig-hooks; menus work. Largest single work item.
 Hook mapping table. OWN = plugin-defined hook. DISCOVER = exact Sylius 2.2 hook name
 must be read from vendor templates
 (`vendor/sylius/sylius/src/Bundle/AdminBundle/templates/**`), never guessed; verify
-with `bin/console debug:twig-hooks`.
+with the Twig Hooks panel of the Symfony profiler (twig-hooks 0.9 has no debug command).
 
 | Sylius 1 event / block | Sylius 2.2 target |
 |---|---|
@@ -314,10 +321,11 @@ Partials read context via `hookable_metadata.context.*`.
       `always_open` on the parent.
 - [x] Reason/consent CRUD forms already render on the default Tabler crud form; removed the
       no-op `vars.templates.form` override and the dead SemanticUI `_form` partials.
-- [x] ADR `docs/adr-log/0014-twig-hooks-presentation.md` recorded, superseding the sylius_ui parts of
+- [x] ADR `docs/adr-log/0016-twig-hooks-presentation.md` recorded, superseding the sylius_ui parts of
       0006 (to write).
-- [ ] Behat selector coupling and `tests/Application/templates/bundles/` overrides are
-      deferred to P8 (the Behat rework).
+- [x] Behat selector coupling and `tests/Application/templates/bundles/` overrides are
+      deferred to P8 (the Behat rework): done in PR #63 (selector audit; the regenerated test
+      app has no `templates/bundles/` overrides).
 
 Definition of done: manual admin walkthrough clean - **met**. Verified against a running
 Sylius 2.2 admin (HTTP 200, Tabler): returns index/show, reasons CRUD, consents CRUD,
@@ -373,17 +381,17 @@ fixtures/behat setup must seed both to exercise the PDF path.
       Two setup contexts needed `setFallbackLocale()` next to `setCurrentLocale()`, the same
       Sylius 2 `TranslatableTrait` requirement P3 hit in the fixture factories. Two scenarios
       were rewritten against real behaviour - see "Return-quantity guard" below.
-- [ ] CI: remove all 2.0 gating (the Behat gate is gone; push triggers still need
-      `1.2`, `1.3`); consider porting the `.github/actions/setup` composite action from the
-      1.3 line and a PHP 8.3 / Symfony 7 matrix axis.
-- [ ] README: requirements table (PHP ^8.2, Sylius ^2.2, Symfony ^6.4 || ^7),
-      install instructions per the new skeleton.
-- [ ] UPGRADE.md: "Upgrading from 1.x to 2.0" section: workflow migration guide for
-      integrators, sylius_ui event names to twig hook names table, removed
-      `_legacySonataEvent` bridge events, template override path changes.
-- [ ] CHANGELOG.md: `2.0.0-rc.1` entry (keep-a-changelog).
-- [ ] Verify the forward-merge checklist above is complete.
-- [ ] Tag `2.0.0-rc.1` from `2.0` (unprefixed, like every existing tag), via the release PR for #41.
+- [x] CI: no 2.0 gating left (PR #63); push triggers cover `1.2`, `1.3`, `1.4` and `2.0`; the
+      `.github/actions/setup` composite action is shared with 1.x; matrix of PHP 8.2 + Sylius 2.2
+      and PHP 8.3 + Sylius 2.3 (PR #88).
+- [x] README: requirements table (Sylius 2.2 / 2.3, PHP 8.2+ / 8.3+, Symfony 6.4 - 7.x) and
+      Sylius 2 wording (workflow, Twig hooks) - PRs #88, #82.
+- [x] UPGRADE.md: "Upgrading from 1.x to 2.0" section: workflow migration, template-event to
+      Twig hook table, removed bridge events, removed templates, behaviour changes (#82).
+- [x] CHANGELOG.md: `2.0.0-rc.1` entry (keep-a-changelog) - release PR #89.
+- [x] Verify the forward-merge checklist above is complete: `1.3` through 1.3.1 (PR #83) and
+      `1.4` through 1.4.0-rc.1 (PR #90) are merged into `2.0`.
+- [ ] Tag `2.0.0-rc.1` from `2.0` (unprefixed, like every existing tag), via the release PR #89.
 
 Definition of done: all four CI jobs green on `2.0` with no gating; docs merged;
 rc tag published.
@@ -443,7 +451,7 @@ must be EMPTY before `v2.0.0-rc.1`.
 |---|---|---|
 | Behat page objects coupled to SemanticUI selectors (hidden rewrite cost) | High | Selector inventory during P6; rewrite suites per feature area; behat gate stays off until P8 |
 | knp-snappy/wkhtmltopdf incompatible or renders Bootstrap templates badly | Medium | ADR 0011 feature flag as kill switch; time-boxed verify in P7; follow-up issue for Gotenberg/dompdf |
-| Wrong twig hook names | Medium | DISCOVER rule: read vendor templates, verify with `debug:twig-hooks`, never guess |
+| Wrong twig hook names | Medium | DISCOVER rule: read vendor templates, verify in the profiler Twig Hooks panel, never guess |
 | MockerContainer or friends-of-behat stack incompatible with Symfony 7 kernel | Medium | Pin Symfony ^6.4 first (allowed by Sylius 2.2); move to 7.x in a later minor |
 | In-flight 1.3 fixes missed on 2.0 | Medium | Forward-merge checklist above, checked before rc tag |
 | phpstan 2.x vs Sylius extension expectations | Low | Keep 2.x; drop a conflicting extension before downgrading phpstan |

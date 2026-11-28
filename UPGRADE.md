@@ -1,3 +1,207 @@
+# UPGRADE FROM 1.x TO 2.0
+
+Plugin 2.0 runs on Sylius 2. It is a major release because Sylius 2 replaces the two
+extension mechanisms the 1.x plugin was built on: the winzou state machine (now Symfony
+Workflow) and `sylius_ui` template events with SemanticUI markup (now `sylius/twig-hooks` with
+Tabler/Bootstrap). The plugin's features, routes, translations, configuration keys and database
+tables are unchanged. Upgrade Sylius first (see the Sylius `UPGRADE-2.0.md`), then the plugin.
+
+Upgrading from the newest 1.x release (1.3.1 or 1.4.0-rc.1) is the shortest path: every 1.x fix
+and feature up to those releases is included in 2.0.
+
+## Platform requirements
+
+| | 1.x | 2.0 |
+| :--- | :--- | :--- |
+| Sylius | `>=1.12,<1.14` | `^2.2` (2.2 and 2.3 are tested) |
+| PHP | `^8.2` | `^8.2` (Sylius 2.3 itself needs `^8.3`) |
+| Symfony | `^6.4` | `^7.3` (TwigBundle 7.3+ for `#[AsTwigFunction]`; enforced by a Composer conflict) |
+
+## Composer
+
+```bash
+composer require madcoders/sylius-rma-plugin:^2.0@rc
+```
+
+Return-form PDFs are rendered by Gotenberg, as on 1.3+. If you come from a release before
+1.3.0-rc.8, read the 1.3.0 section below for `gotenberg_url` / `GOTENBERG_URL`.
+
+## Bundles and configuration
+
+- Keep `Madcoders\SyliusRmaPlugin\MadcodersSyliusRmaPlugin::class => ['all' => true]` in
+  `config/bundles.php`. The plugin no longer needs `winzouStateMachineBundle`; remove it unless
+  your own code still uses winzou.
+- The config import (`@MadcodersSyliusRmaPlugin/Resources/config/config.yml`) and the routing
+  import (`@MadcodersSyliusRmaPlugin/Resources/config/routing.yml`) are unchanged. The imported
+  config now declares the return workflow under `framework.workflows` and the plugin's Twig hooks.
+- The `madcoders_sylius_rma` configuration keys (`return_form_pdf_enabled`, `gotenberg_url`,
+  `allow_unpaid_withdrawal`, ...) are unchanged.
+
+## Database
+
+Run the plugin migrations:
+
+```bash
+bin/console doctrine:migrations:migrate
+```
+
+The 2.0 line ships no migration of its own; it has the same migrations, with the same
+versions, as 1.4.0-rc.1, so nothing runs twice. Coming from 1.3.0 or older you also get
+`Version20260914000000` (return consent slug becomes nullable; empty slugs become NULL), and
+from any 1.3.x `Version20261007000000` (grace period tables).
+
+## Return state machine: winzou to Symfony Workflow
+
+The return lifecycle is a Symfony Workflow named `return_status`
+(`OrderReturnInterface::GRAPH`), type `state_machine`, on the `orderReturnStatus` property, used
+through the Sylius state-machine abstraction. Places and transitions keep their 1.x names
+(`OrderReturnInterface::TRANSITION_*` constants), so the `_sylius.state_machine` admin routes
+keep working. See [ADR 0015](docs/adr-log/0015-symfony-workflow-state-machine.md).
+
+- **Applying transitions:** inject `Sylius\Abstraction\StateMachine\StateMachineInterface`
+  (service `sylius_abstraction.state_machine`) instead of `SM\Factory\FactoryInterface`:
+
+  ```php
+  // 1.x
+  $stateMachine = $this->stateMachineFactory->get($orderReturn, OrderReturnInterface::GRAPH);
+  $stateMachine->apply(OrderReturnInterface::TRANSITION_COMPLETE);
+
+  // 2.0
+  $this->stateMachine->apply($orderReturn, OrderReturnInterface::GRAPH, OrderReturnInterface::TRANSITION_COMPLETE);
+  ```
+
+- **Callbacks:** winzou `callbacks` you added to the plugin's `order_return` graph no longer
+  run. Listen to Symfony Workflow events instead, for example
+  `workflow.return_status.completed.complete`. The plugin's own callbacks (change log entries,
+  withdrawal notifications) are listeners in
+  `Madcoders\SyliusRmaPlugin\Workflow\OrderReturnWorkflowSubscriber`.
+- **`withdraw` from two places:** the `withdraw` transition is declared twice (from `draft` for
+  the customer's instant withdrawal, from `withdrawal_request` for the admin approval), so a
+  `workflow.return_status.completed.withdraw` listener sees both and can tell them apart by the
+  transition's `from` place.
+- **State machine adapter:** the graph exists only as a Symfony Workflow. If your app carried
+  over `sylius_state_machine_abstraction.default_adapter: winzou_state_machine` (common after
+  Sylius 1.13), map this graph explicitly:
+
+  ```yaml
+  sylius_state_machine_abstraction:
+      graphs_to_adapters_mapping:
+          return_status: symfony_workflow
+  ```
+
+## Templates: template events to Twig hooks
+
+The plugin no longer uses `sylius_ui.events` or `sylius_template_event()`. Every extension
+point is a Twig hook declared in `src/Resources/config/twig_hooks.yaml`, and templates use
+Tabler/Bootstrap markup. See [ADR 0016](docs/adr-log/0016-twig-hooks-presentation.md).
+
+| 1.x template event / block | 2.0 Twig hook |
+| :--- | :--- |
+| `sylius.admin.product.tab_details` block `madcoders_rma_non_returnable` | `sylius_admin.product.create.content.form.sections.general` and `sylius_admin.product.update.content.form.sections.general`, hookable `madcoders_rma_non_returnable` |
+| `sylius.admin.order.show.summary` block `madcoders_rma_grace_periods` | `sylius_admin.order.show.content.sections#left`, hookable `madcoders_rma_grace_periods` |
+| `sylius.shop.layout.footer` block `madcoders_rma_return_link` | `sylius_shop.base.footer.content`, hookable `madcoders_rma_return_link` |
+| `madcoders_rma.admin.order_return.show.content` (header, breadcrumb, content blocks) | `sylius_admin.madcoders_rma_order_return.show` and its `.content`, `.content.header`, `.content.header.title_block` children |
+| `madcoders_rma.admin.configuration.content` (header, breadcrumb, content blocks) | `sylius_admin.madcoders_rma_configuration.show` and its `.content`, `.content.header`, `.content.header.title_block` children |
+| `madcoders_rma.shop.account.order_return.show.subcontent` (header, summary blocks) | `sylius_shop.madcoders_rma_account_return.show.content` (`breadcrumbs`, `menu`, `main`) and `.content.main` (`header`, `details`) |
+| (no 1.x event) account return history page | `sylius_shop.madcoders_rma_account_return.index.content` and `.content.main` (`header`, `grid`) |
+
+In the `dev` environment, the Twig Hooks panel of the Symfony profiler shows which hooks and
+hookables a page rendered.
+
+**Removed bridge events.** The 1.x `_legacySonataEvent` bridges are gone, so anything you hung
+on these events no longer renders; move it to the matching hook above:
+`sylius.admin.order_return.show.{before_header,after_header,after_breadcrumb}`,
+`sylius.admin.order.show.after_content`,
+`sylius.admin.configuration.{before_header,after_header,after_breadcrumb,after_content}`,
+`madcoders_rma.shop.account.order_return.show.{after_content_header,after_summary}`.
+
+**Template overrides.** Overrides under `templates/bundles/MadcodersSyliusRmaPlugin/` still
+work by path, but SemanticUI markup must be rewritten for Tabler. These 1.x templates were
+removed (their content moved into the page templates or into hookables), so an override of one
+of them is no longer used:
+
+- `Admin/Configuration/Show/_breadcrumb.html.twig`, `_header.html.twig`, `_headerWidget.html.twig`
+- `Admin/Consent/_form.html.twig`, `Admin/Reason/_form.html.twig` (the default Sylius crud form is used)
+- `Admin/Return/Show/_addressCustomerData.html.twig`, `_breadcrumb.html.twig`,
+  `_customerConsent.html.twig`, `_customerData.html.twig`, `_customerNote.html.twig`,
+  `_header.html.twig`, `_headerWidget.html.twig`, `Item/_info.html.twig`, `Item/_options.html.twig`
+- `Return/Form/Item/_info.html.twig`, `Return/Form/Item/_options.html.twig`,
+  `Return/Summary/Item/_info.html.twig`, `Return/Summary/Item/_options.html.twig`
+- `Shop/Return/Account/Show/_addressCustomerData.html.twig`, `_customerConsent.html.twig`,
+  `_customerData.html.twig`, `_customerNote.html.twig`, `_item.html.twig`
+
+The shop return history grid now renders its state labels with
+`Shop/Return/Label/State` instead of `Admin/Return/Label/State`, so an override of the admin
+labels no longer changes the shop grid.
+
+## Services you may have decorated or extended
+
+- `OrderWithdrawalProcessor`, `ReturnController`, `WithdrawalController` and
+  `AdminWithdrawalConfirmController` take `Sylius\Abstraction\StateMachine\StateMachineInterface`
+  instead of `SM\Factory\FactoryInterface`.
+- `AdminGracePeriodPanelController` takes the new `GracePeriodPanelViewBuilder` instead of the
+  overview provider, form factory and router.
+- The `*.twig_extension` wrapper services of the plugin's Twig extensions (for example
+  `madcoders.sylius_rma_plugin.twig.rma_order_view_extension.twig_extension`) are removed; the
+  extension classes are registered directly with the `twig.attribute_extension` tag.
+- `OrderReturnItemInterface` extends `Sylius\Component\Resource\Model\ResourceInterface`.
+
+## Behaviour changes
+
+- **Return quantities:** Sylius 2 numbers orders without a leading `#`, which is how the plugin
+  stores order numbers on returns. `MaxQtyCalculator` therefore now subtracts units already
+  returned in earlier returns of the same order in every setup. Real 1.x installs that number
+  orders with `SequentialOrderNumberGenerator` already behaved this way; only setups whose order
+  numbers carried a `#` (for example Sylius 1.12 fixtures) allowed returning the same units twice.
+- **Return address is optional:** a channel without a return address now accepts returns; the
+  confirmation e-mail and the return form PDF leave the address out
+  (`ReturnAddressConfigurator::findReturnAddressForReturnForm()` returns `null`).
+- **Grace period panel:** rendered inline by the `madcoders_rma_grace_period_panel(order)` Twig
+  function instead of a `render(controller())` sub-request.
+- **Admin route prefix:** the plugin's admin routes use the Sylius admin path
+  (`/%sylius_admin.path_name%`, i.e. `SYLIUS_ADMIN_ROUTING_PATH_NAME`) instead of a fixed
+  `/admin`. With the default `admin` path the URLs are unchanged; with a custom path they move
+  under it, inside the admin firewall. Update hard-coded links to the plugin's admin pages.
+
+# UPGRADE FROM 1.3.x TO 1.4.0
+
+A minor release adding per-order grace periods for return reason deadlines. See
+[CHANGELOG.md](CHANGELOG.md) for details.
+
+```bash
+composer require madcoders/sylius-rma-plugin:^1.4
+```
+
+### Database
+
+Run the new plugin migration:
+
+```bash
+php bin/console doctrine:migrations:migrate
+```
+
+`Version20261007000000` creates two tables:
+
+- `madcoders_rma_order_return_reason_grace_period` - extra days granted on a return reason for one
+  order (one row per order and reason);
+- `madcoders_rma_order_return_reason_grace_period_log` - the audit history of grants, changes and
+  revocations.
+
+Both reference `sylius_order` with `ON DELETE CASCADE`. No existing data changes: orders without a
+grace period behave exactly as before.
+
+### Behaviour changes
+
+- If your application replaced the return deadline checker (`ReturnDeadlineCheckerInterface`, service
+  `madcoders.sylius_rma_plugin.services.reason.return_deadline_checker`), it keeps working unchanged
+  but ignores grace periods. Implement `GraceAwareReturnDeadlineCheckerInterface` (it extends
+  `ReturnDeadlineCheckerInterface` with `isWithinDeadlineWithGrace()`) for grace periods to apply.
+- `ReturnReasonEligibilityChecker` takes an optional second constructor argument, the
+  `ReturnReasonGracePeriodResolverInterface`. Code constructing it with the deadline checker only
+  keeps working, without grace periods.
+
+---
+
 # UPGRADE FROM 1.3.0 TO 1.3.1
 
 A patch release with two admin bug fixes. See [CHANGELOG.md](CHANGELOG.md) for details.

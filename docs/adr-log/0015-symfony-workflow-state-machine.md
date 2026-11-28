@@ -1,4 +1,4 @@
-# 0013 - Return lifecycle via Symfony Workflow (Sylius 2)
+# 0015 - Return lifecycle via Symfony Workflow (Sylius 2)
 
 - **Status:** Accepted
 - **Date:** 2026-07-07

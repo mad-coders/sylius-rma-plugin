@@ -1,4 +1,4 @@
-# 0014 - Admin presentation via sylius/twig-hooks and Tabler (Sylius 2)
+# 0016 - Admin presentation via sylius/twig-hooks and Tabler (Sylius 2)
 
 - **Status:** Accepted
 - **Date:** 2026-07-13
