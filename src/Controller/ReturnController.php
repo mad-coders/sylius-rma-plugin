@@ -340,7 +340,7 @@ final class ReturnController extends AbstractController
         $flashBag->add('success', $this->translator->trans($infoMessage, $context));
     }
 
-    private function errorRedirect(Request $request, string $errorMessage, array $context = [], string $code = null): RedirectResponse
+    private function errorRedirect(Request $request, string $errorMessage, array $context = [], ?string $code = null): RedirectResponse
     {
         /** @var FlashBagInterface $flashBag */
         $flashBag = $request->getSession()->getBag('flashes');
