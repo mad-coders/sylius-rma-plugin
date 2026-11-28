@@ -32,7 +32,7 @@ class RmaProductViewExtension
     }
 
     #[AsTwigFunction(name: 'rma_product_view')]
-    public function findProductByVariantCode(string $productSku = null): ?ProductVariantInterface
+    public function findProductByVariantCode(?string $productSku = null): ?ProductVariantInterface
     {
         $productVariant = $this->productVariantRepository->findOneBy(['code' => $productSku]);
         if (!$productVariant instanceof ProductVariantInterface) {

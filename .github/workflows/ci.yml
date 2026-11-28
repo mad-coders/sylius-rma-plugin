@@ -6,9 +6,9 @@ name: CI
 # suite. All four jobs run ungated as of phase 8 of docs/upgrade-sylius-2/ROADMAP.md.
 #
 # The per-job setup (PHP, Composer cache, install) lives in the reusable composite action
-# .github/actions/setup, shared with the 1.x lines. Those lines pass a `sylius-version` to
-# narrow the root constraint per matrix leg; this branch supports a single Sylius major, so
-# it omits the input and resolves `^2.2` as-is.
+# .github/actions/setup, shared with the 1.x lines. Every job runs on two legs: PHP 8.2 +
+# Sylius 2.2 and PHP 8.3 + Sylius 2.3 (2.3 requires PHP ^8.3, so that leg also overrides the
+# composer.json platform pin). See #81.
 #
 # Decision recorded in docs/adr-log/0010-github-actions-ci.md.
 
@@ -23,13 +23,18 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    PHP_VERSION: "8.2"
     NODE_VERSION: "20"
 
 jobs:
     static:
-        name: Static analysis & code style
+        name: Static analysis & code style (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: "8.2", sylius: "2.2" }
+                    - { php: "8.3", sylius: "2.3" }
         steps:
             - uses: actions/checkout@v4
 
@@ -38,7 +43,9 @@ jobs:
 
             - uses: ./.github/actions/setup
               with:
-                  php-version: "${{ env.PHP_VERSION }}"
+                  php-version: "${{ matrix.php }}"
+                  platform-php: "${{ matrix.php }}.0"
+                  sylius-version: "${{ matrix.sylius }}"
                   composer-options: "--no-scripts"
 
             - name: PHPStan
@@ -51,22 +58,36 @@ jobs:
               run: make ecs
 
     unit:
-        name: Unit tests (PHPUnit)
+        name: Unit tests (PHPUnit) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: "8.2", sylius: "2.2" }
+                    - { php: "8.3", sylius: "2.3" }
         steps:
             - uses: actions/checkout@v4
 
             - uses: ./.github/actions/setup
               with:
-                  php-version: "${{ env.PHP_VERSION }}"
+                  php-version: "${{ matrix.php }}"
+                  platform-php: "${{ matrix.php }}.0"
+                  sylius-version: "${{ matrix.sylius }}"
                   composer-options: "--no-scripts"
 
             - name: PHPUnit
               run: make phpunit
 
     fixtures:
-        name: Fixtures runnable (sylius:fixtures:load)
+        name: Fixtures runnable (sylius:fixtures:load) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: "8.2", sylius: "2.2" }
+                    - { php: "8.3", sylius: "2.3" }
         services:
             # Same MySQL service as the Behat job (see docker-compose.yml): the test app's
             # DATABASE_URL and the make targets work unchanged.
@@ -86,7 +107,9 @@ jobs:
 
             - uses: ./.github/actions/setup
               with:
-                  php-version: "${{ env.PHP_VERSION }}"
+                  php-version: "${{ matrix.php }}"
+                  platform-php: "${{ matrix.php }}.0"
+                  sylius-version: "${{ matrix.sylius }}"
 
             - name: Create the test database
               run: make backend-test
@@ -95,8 +118,14 @@ jobs:
               run: make fixtures-test
 
     behat:
-        name: Behat (non-JavaScript)
+        name: Behat (non-JavaScript) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: "8.2", sylius: "2.2" }
+                    - { php: "8.3", sylius: "2.3" }
         services:
             # Mirrors docker-compose.yml: MySQL 8 on host port 3307 with root password "rma",
             # so the test app's DATABASE_URL (tests/Application/.env) and the make targets work
@@ -117,7 +146,9 @@ jobs:
 
             - uses: ./.github/actions/setup
               with:
-                  php-version: "${{ env.PHP_VERSION }}"
+                  php-version: "${{ matrix.php }}"
+                  platform-php: "${{ matrix.php }}.0"
+                  sylius-version: "${{ matrix.sylius }}"
 
             - name: Setup Node
               uses: actions/setup-node@v4

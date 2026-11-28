@@ -24,9 +24,11 @@ form and submit a return request from a delivered order.
 ## Requirements
 | | Version |
 | :--- | :--- |
-| PHP  | 8.2 |
-| Sylius | 2.2 |
+| PHP  | 8.2+ (8.3+ for Sylius 2.3) |
+| Sylius | 2.2, 2.3 |
 | Symfony | 6.4 - 7.x |
+
+CI tests two combinations: PHP 8.2 with Sylius 2.2, and PHP 8.3 with Sylius 2.3.
 
 ## Installation
 

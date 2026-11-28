@@ -28,7 +28,6 @@ $bundles = [
     Sylius\Bundle\CoreBundle\SyliusCoreBundle::class => ['all' => true],
     Sylius\Bundle\ResourceBundle\SyliusResourceBundle::class => ['all' => true],
     Sylius\Bundle\GridBundle\SyliusGridBundle::class => ['all' => true],
-    Knp\Bundle\GaufretteBundle\KnpGaufretteBundle::class => ['all' => true],
     Knp\Bundle\MenuBundle\KnpMenuBundle::class => ['all' => true],
     Liip\ImagineBundle\LiipImagineBundle::class => ['all' => true],
     Payum\Bundle\PayumBundle\PayumBundle::class => ['all' => true],
@@ -59,6 +58,12 @@ $bundles = [
     Sylius\Abstraction\StateMachine\SyliusStateMachineAbstractionBundle::class => ['all' => true],
     Madcoders\SyliusRmaPlugin\MadcodersSyliusRmaPlugin::class => ['all' => true],
 ];
+
+// Sylius 2.3 removed knplabs/knp-gaufrette-bundle (Flysystem is the filesystem adapter since 2.0);
+// Sylius 2.2 still ships it, so register it only where it is installed.
+if (class_exists(Knp\Bundle\GaufretteBundle\KnpGaufretteBundle::class)) {
+    $bundles[Knp\Bundle\GaufretteBundle\KnpGaufretteBundle::class] = ['all' => true];
+}
 
 if (class_exists(winzou\Bundle\StateMachineBundle\winzouStateMachineBundle::class)) {
     $bundles[winzou\Bundle\StateMachineBundle\winzouStateMachineBundle::class] = ['all' => true];
