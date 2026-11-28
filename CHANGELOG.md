@@ -11,6 +11,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ### Changed
 
+- **Symfony 7.3+ is required**: the plugin's Twig extensions are registered through the
+  `twig.attribute_extension` tag, which TwigBundle supports from 7.3. `composer.json` now declares
+  a `conflict` with `symfony/twig-bundle <7.3`, so a Symfony 6.4 app gets a clear Composer error
+  instead of "Unknown function" errors at runtime. Sylius 2.2 and 2.3 default to Symfony 7.4.
+- **Smaller package**: a `.gitattributes` keeps tests, Behat features, CI and tooling files out of
+  the Composer dist archive, and the `Tests\Madcoders\SyliusRmaPlugin\` namespace moved from
+  `autoload` to `autoload-dev`, so it no longer lands in shops' autoloaders.
 - **Upgrade guide and docs for 2.0**: UPGRADE.md gains "UPGRADE FROM 1.x TO 2.0" (workflow
   migration, template-event to Twig hook table, removed bridge events and templates, behaviour
   changes); README and AGENTS.md describe the Sylius 2 line. The 2.0-only ADRs are renumbered to

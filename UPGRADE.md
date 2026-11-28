@@ -15,7 +15,7 @@ and feature up to those releases is included in 2.0.
 | :--- | :--- | :--- |
 | Sylius | `>=1.12,<1.14` | `^2.2` (2.2 and 2.3 are tested) |
 | PHP | `^8.2` | `^8.2` (Sylius 2.3 itself needs `^8.3`) |
-| Symfony | `^6.4` | `^6.4 \|\| ^7.x` |
+| Symfony | `^6.4` | `^7.3` (TwigBundle 7.3+ for `#[AsTwigFunction]`; enforced by a Composer conflict) |
 
 ## Composer
 
@@ -79,6 +79,15 @@ keep working. See [ADR 0015](docs/adr-log/0015-symfony-workflow-state-machine.md
   the customer's instant withdrawal, from `withdrawal_request` for the admin approval), so a
   `workflow.return_status.completed.withdraw` listener sees both and can tell them apart by the
   transition's `from` place.
+- **State machine adapter:** the graph exists only as a Symfony Workflow. If your app carried
+  over `sylius_state_machine_abstraction.default_adapter: winzou_state_machine` (common after
+  Sylius 1.13), map this graph explicitly:
+
+  ```yaml
+  sylius_state_machine_abstraction:
+      graphs_to_adapters_mapping:
+          return_status: symfony_workflow
+  ```
 
 ## Templates: template events to Twig hooks
 
@@ -120,6 +129,22 @@ of them is no longer used:
   `Return/Summary/Item/_info.html.twig`, `Return/Summary/Item/_options.html.twig`
 - `Shop/Return/Account/Show/_addressCustomerData.html.twig`, `_customerConsent.html.twig`,
   `_customerData.html.twig`, `_customerNote.html.twig`, `_item.html.twig`
+
+The shop return history grid now renders its state labels with
+`Shop/Return/Label/State` instead of `Admin/Return/Label/State`, so an override of the admin
+labels no longer changes the shop grid.
+
+## Services you may have decorated or extended
+
+- `OrderWithdrawalProcessor`, `ReturnController`, `WithdrawalController` and
+  `AdminWithdrawalConfirmController` take `Sylius\Abstraction\StateMachine\StateMachineInterface`
+  instead of `SM\Factory\FactoryInterface`.
+- `AdminGracePeriodPanelController` takes the new `GracePeriodPanelViewBuilder` instead of the
+  overview provider, form factory and router.
+- The `*.twig_extension` wrapper services of the plugin's Twig extensions (for example
+  `madcoders.sylius_rma_plugin.twig.rma_order_view_extension.twig_extension`) are removed; the
+  extension classes are registered directly with the `twig.attribute_extension` tag.
+- `OrderReturnItemInterface` extends `Sylius\Component\Resource\Model\ResourceInterface`.
 
 ## Behaviour changes
 

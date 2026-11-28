@@ -7,7 +7,7 @@ submit return requests and lets admins manage them.
 ## This branch: the Sylius 2 line (2.0)
 
 This is the **2.0 line** of the plugin: **Sylius `^2.2`** (2.2 and 2.3 are tested in CI),
-**PHP `^8.2`** (Sylius 2.3 needs `^8.3`) and **Symfony `^6.4 || ^7.x`**. The return lifecycle is
+**PHP `^8.2`** (Sylius 2.3 needs `^8.3`) and **Symfony `^7.3`** (TwigBundle 7.3+, enforced by a Composer conflict). The return lifecycle is
 a Symfony Workflow and the UI is built with `sylius/twig-hooks` and Tabler. The 1.x branches
 (`1.3`, `1.4`) keep Sylius 1.12/1.13 support; fixes land there first and are merged up into
 `2.0`. The migration to Sylius 2 is recorded in `docs/upgrade-sylius-2/ROADMAP.md`; integrator
@@ -35,7 +35,7 @@ not as upfront reading for every task:
 ## Looking things up (Sylius docs & code examples)
 
 Don't guess at Sylius/Symfony/Doctrine APIs from memory - they shift between versions and
-this project pins specific ones (Sylius `^2.2`, Symfony `^6.4 || ^7.x`, PHP `^8.2`). When you need
+this project pins specific ones (Sylius `^2.2`, Symfony `^7.3`, PHP `^8.2`). When you need
 framework behaviour, configuration, or a usage example, use the MCP tools:
 
 - **context7** (`mcp__context7__*`) - fetch current, version-correct documentation for
