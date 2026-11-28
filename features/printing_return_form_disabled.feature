@@ -6,13 +6,7 @@ Feature: Return form printing is off by default
         Background:
             Given the store operates on a single channel in the "United States" named "Channel 1"
             And this channel has contact email set as "madcoders@madcoders.co"
-            And Store return address with data for channel "Channel 1":
-                | field               | type              | value                               |
-                | company             | field             | Returns Warehouse Ltd               |
-                | street              | field             | 326 Avenue                          |
-                | city                | field             | New York                            |
-                | postcode            | field             | 73110                               |
-                | country             | field             | United States                       |
+            # no return address is configured for the channel: it is optional (#85)
             And the store ships everywhere for "Standard shipping"
             And the store allows paying Offline for all channels
             And the store has a product "Product A"
@@ -32,6 +26,7 @@ Feature: Return form printing is off by default
             And I am on order return review page for latest order
             When I approve return form
             Then I should be redirected to success page for latest order
+            And email with order return confirmation should be sent to "john.doe@madcoders.pl" for latest order
             And I should not see the link to print the return form
 
         @ui

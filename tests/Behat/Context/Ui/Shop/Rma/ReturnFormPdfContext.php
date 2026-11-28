@@ -131,6 +131,16 @@ final class ReturnFormPdfContext implements Context
     }
 
     /**
+     * @Then the printed return form should not contain :text
+     */
+    public function thePrintedReturnFormShouldNotContain(string $text): void
+    {
+        $html = $this->pdfGenerator->lastRenderedHtml();
+        Assert::notNull($html, 'No return form PDF was rendered.');
+        Assert::notContains($html, $text);
+    }
+
+    /**
      * @Then I should be told that the return form PDF is disabled
      */
     public function iShouldBeToldThatTheReturnFormPdfIsDisabled(): void

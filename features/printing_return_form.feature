@@ -55,6 +55,17 @@ Feature: Printing the return form
             And the printed return form should contain "Returns Warehouse Ltd"
 
         @ui
+        Scenario: The return form is printed without a return address when the channel has none
+            Given the channel "Channel 1" has no return address
+            And I registered with previously used "john.doe@madcoders.pl" email and "MyPassword.123" password
+            And I am logged in as "john.doe@madcoders.pl"
+            And I have order return with number "R000004-1" and status "new" for latest order
+            When I download the return form of return "R000004-1" from my account
+            Then I should receive the return form PDF named "R000004-1.pdf"
+            And the printed return form should contain "R000004-1"
+            And the printed return form should not contain "Returns Warehouse Ltd"
+
+        @ui
         Scenario: A signed-in customer cannot download another customer's return form
             Given I have order return with number "R000003-1" and status "new" for latest order
             And the store has customer "Jane Roe" with email "jane.roe@madcoders.pl"

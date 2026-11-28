@@ -33,13 +33,17 @@
                             <img src="{{ orderReturnFormLogoDataUri }}" style="width:200px;">
                         </td>
 
-                        <td style="border-right: 6px solid red; color: darkred" >
-                            <strong>{{ 'madcoders_rma.pdf.return_to_address'|trans }}:</strong><br/>
-                            {{ returnAddress.company }}<br/>
-                            {{ returnAddress.street }}<br/>
-                            {{ returnAddress.postcode }} {{ returnAddress.city }}<br/>
-                            {{ returnAddress.countryCode|sylius_country_name|upper }}<br/>
-                        </td>
+                        {% if returnAddress is not null %}
+                            <td style="border-right: 6px solid red; color: darkred" >
+                                <strong>{{ 'madcoders_rma.pdf.return_to_address'|trans }}:</strong><br/>
+                                {{ returnAddress.company }}<br/>
+                                {{ returnAddress.street }}<br/>
+                                {{ returnAddress.postcode }} {{ returnAddress.city }}<br/>
+                                {{ returnAddress.countryCode|sylius_country_name|upper }}<br/>
+                            </td>
+                        {% else %}
+                            <td></td>
+                        {% endif %}
                     </tr>
                 </table>
             </td>

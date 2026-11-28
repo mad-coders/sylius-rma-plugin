@@ -46,7 +46,7 @@ final class ReturnFormEmailSenderTest extends UnitTestCase
         $channel = $this->prophesize(ChannelInterface::class);
         $address = $this->prophesize(ReturnAddressData::class);
 
-        $addressConfigurator->getReturnAddressForReturnForm($channel->reveal())->willReturn($address->reveal());
+        $addressConfigurator->findReturnAddressForReturnForm($channel->reveal())->willReturn($address->reveal());
 
         $sender = new ReturnFormEmailSender(
             $emailSender->reveal(),
@@ -76,7 +76,7 @@ final class ReturnFormEmailSenderTest extends UnitTestCase
         $channel = $this->prophesize(ChannelInterface::class);
         $address = $this->prophesize(ReturnAddressData::class);
 
-        $addressConfigurator->getReturnAddressForReturnForm($channel->reveal())->willReturn($address->reveal());
+        $addressConfigurator->findReturnAddressForReturnForm($channel->reveal())->willReturn($address->reveal());
         $pdfGenerator->generate($orderReturn->reveal())->willReturn(new OrderReturnFormPdf('return-form.pdf', '%PDF-1.4 test'));
 
         $sender = new ReturnFormEmailSender(
@@ -93,6 +93,38 @@ final class ReturnFormEmailSenderTest extends UnitTestCase
         $pdfGenerator->generate($orderReturn->reveal())->shouldHaveBeenCalledOnce();
         $emailSender
             ->send(Emails::RETURN_GENERATED, [self::RECIPIENT], Argument::type('array'), Argument::type('array'))
+            ->shouldHaveBeenCalledOnce();
+    }
+
+    /** @test */
+    public function it_sends_the_email_without_a_return_address_when_the_channel_has_none(): void
+    {
+        // given (#85): no address configured for the channel
+        $emailSender = $this->prophesize(SenderInterface::class);
+        $pdfGenerator = $this->prophesize(OrderReturnFormPdfFileGeneratorInterface::class);
+        $addressConfigurator = $this->prophesize(ReturnAddressConfigurator::class);
+        $orderReturn = $this->prophesize(OrderReturnInterface::class);
+        $channel = $this->prophesize(ChannelInterface::class);
+
+        $addressConfigurator->findReturnAddressForReturnForm($channel->reveal())->willReturn(null);
+
+        $sender = new ReturnFormEmailSender(
+            $emailSender->reveal(),
+            $pdfGenerator->reveal(),
+            $addressConfigurator->reveal(),
+            false,
+        );
+
+        // when
+        $sender->sendReturnOrderFormEmail($orderReturn->reveal(), $channel->reveal(), self::RECIPIENT);
+
+        // then: the email still goes out, with a null returnAddress in its context
+        $emailSender
+            ->send(
+                Emails::RETURN_GENERATED,
+                [self::RECIPIENT],
+                Argument::that(static fn (array $data): bool => array_key_exists('returnAddress', $data) && null === $data['returnAddress']),
+            )
             ->shouldHaveBeenCalledOnce();
     }
 }

@@ -58,7 +58,7 @@ final readonly class OrderReturnFormPdfFileGenerator implements OrderReturnFormP
         if (!$channel instanceof ChannelInterface) {
             throw new \InvalidArgumentException(sprintf('Channel must implement %s', ChannelInterface::class));
         }
-        $returnAddress = $this->returnAddressConfigurator->getReturnAddressForReturnForm($channel);
+        $returnAddress = $this->returnAddressConfigurator->findReturnAddressForReturnForm($channel);
 
         $filename = str_replace('/', '_', $orderReturnForm->getReturnNumber()) . self::FILE_EXTENSION;
 

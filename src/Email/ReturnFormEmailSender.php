@@ -45,7 +45,7 @@ final readonly class ReturnFormEmailSender implements ReturnFormEmailSenderInter
         ChannelInterface $channel,
         string $customerEmail,
     ): void {
-        $returnAddress = $this->returnAddressConfigurator->getReturnAddressForReturnForm($channel);
+        $returnAddress = $this->returnAddressConfigurator->findReturnAddressForReturnForm($channel);
 
         $emailData = [
             'orderReturn' => $orderReturn,
