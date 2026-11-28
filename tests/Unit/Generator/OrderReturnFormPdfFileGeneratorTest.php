@@ -60,7 +60,7 @@ final class OrderReturnFormPdfFileGeneratorTest extends UnitTestCase
         $channelsRepository->findOneBy(['code' => 'WEB'])->willReturn($channel);
 
         $returnAddressConfigurator = $this->prophesize(ReturnAddressConfigurator::class);
-        $returnAddressConfigurator->getReturnAddressForReturnForm($channel)
+        $returnAddressConfigurator->findReturnAddressForReturnForm($channel)
             ->willReturn(new ReturnAddressData('Madcoders', 'PL', 'Street 1', 'Warsaw', '00-001'));
 
         $orderReturnForm = $this->prophesize(OrderReturnInterface::class);

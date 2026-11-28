@@ -31,18 +31,31 @@ class ReturnAddressConfigurator
     {
     }
 
+    /**
+     * @throws Exception when the channel has no return address configured
+     */
     public function getReturnAddressForReturnForm(ChannelInterface $channel): ReturnAddressData
+    {
+        return $this->findReturnAddressForReturnForm($channel)
+            ?? throw new Exception('Address not defined for Selected channel');
+    }
+
+    /**
+     * The return address is optional: a channel without one still accepts returns, and the
+     * confirmation e-mail and return form simply leave the address out (#85).
+     */
+    public function findReturnAddressForReturnForm(ChannelInterface $channel): ?ReturnAddressData
     {
         $addressConfigByChannel = $this->configurationRepository
             ->findOneBy(['channel' => $channel, 'parameter' => 'address']);
 
         if (!$addressConfigByChannel instanceof RmaConfigurationInterface) {
-            throw new Exception('Address not defined for Selected channel');
+            return null;
         }
 
         $addressData = json_decode((string) $addressConfigByChannel->getValue(), true);
         if (!is_array($addressData)) {
-            throw new Exception('Address not defined for Selected channel');
+            return null;
         }
 
         Assert::string($addressData['company']);

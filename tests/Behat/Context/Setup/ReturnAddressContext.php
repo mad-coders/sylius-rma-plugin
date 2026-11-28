@@ -62,6 +62,18 @@ class ReturnAddressContext implements Context
     }
 
     /**
+     * @Given the channel :channelName has no return address
+     */
+    public function theChannelHasNoReturnAddress(string $channelName): void
+    {
+        $channel = $this->findChannelByName($channelName);
+
+        foreach ($this->rmaConfigurationRepository->findBy(['channel' => $channel, 'parameter' => 'address']) as $configuration) {
+            $this->rmaConfigurationRepository->remove($configuration);
+        }
+    }
+
+    /**
      * @throws \Exception
      */
     private function findChannelByName(string $channelName): ChannelInterface

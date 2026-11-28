@@ -55,6 +55,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   dependency tree that do not apply to Sylius 2.2. Both are removed; the Sylius 2 tree needs no
   suppressions at all ([#30](https://github.com/mad-coders/sylius-rma-plugin/issues/30)).
 
+- **A return address is optional**: approving a return on a channel without a configured return
+  address failed with HTTP 500 ("Address not defined for Selected channel"), even with the PDF
+  disabled, because the confirmation e-mail always loaded the address. The e-mail is now sent
+  without it (`returnAddress` is `null` in its context), and the return form PDF leaves the
+  "return to" block out. `ReturnAddressConfigurator::findReturnAddressForReturnForm()` returns
+  `null` for a missing address; `getReturnAddressForReturnForm()` keeps throwing for integrators
+  who rely on it ([#85](https://github.com/mad-coders/sylius-rma-plugin/issues/85)).
 - **Shop error messages no longer show raw translation keys**: four shop flashes (no access to
   an order or return, not logged in, return in an invalid state, expired session) were added
   untranslated and rendered as keys such as `madcoders_rma.ui.return.user_not_privileges_to_this_order`.
