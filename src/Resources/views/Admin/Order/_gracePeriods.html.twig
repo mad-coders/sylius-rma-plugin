@@ -1,0 +1,6 @@
+{# Hooked into sylius_admin.order.show.content.sections#left (see twig_hooks.yaml). Included inline
+   rather than through render(controller()): a sub-request inside a Twig hook breaks the
+   twig-hooks profiler in debug mode. #}
+{% set order = hookable_metadata.context.resource %}
+
+{% include '@MadcodersSyliusRmaPlugin/Admin/Order/GracePeriod/_panel.html.twig' with madcoders_rma_grace_period_panel(order) only %}

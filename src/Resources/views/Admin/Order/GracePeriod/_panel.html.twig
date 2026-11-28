@@ -1,0 +1,89 @@
+<div class="card mb-3" {{ sylius_test_html_attribute('madcoders-rma-grace-periods') }}>
+    <div class="card-header">
+        <div class="card-title">{{ 'madcoders_rma.admin.grace_period.header'|trans }}</div>
+    </div>
+    <div class="card-body">
+        <p class="text-secondary">{{ 'madcoders_rma.admin.grace_period.description'|trans }}</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>{{ 'madcoders_rma.admin.grace_period.reason'|trans }}</th>
+                    <th>{{ 'madcoders_rma.admin.grace_period.base_days'|trans }}</th>
+                    <th>{{ 'madcoders_rma.admin.grace_period.extra_days'|trans }}</th>
+                    <th>{{ 'madcoders_rma.admin.grace_period.last_return_day'|trans }}</th>
+                    <th class="w-1"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr {{ sylius_test_html_attribute('grace-period-row', row.reason.code) }}>
+                    <td>{{ row.reason.name }}</td>
+                    <td>{{ row.baseDays }}</td>
+                    <td {{ sylius_test_html_attribute('grace-period-extra-days', row.reason.code) }}>
+                        {{ row.extraDays ?? 'madcoders_rma.admin.grace_period.none'|trans }}
+                    </td>
+                    <td>
+                        {% if row.lastReturnDay is not null %}
+                            {{ row.lastReturnDay|date('Y-m-d') }}
+                        {% else %}
+                            {{ 'madcoders_rma.admin.grace_period.not_shipped'|trans }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.gracePeriod is not null %}
+                            <form method="post" action="{{ path('madcoders_rma_admin_order_grace_period_revoke', {'orderId': order.id, 'id': row.gracePeriod.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('madcoders_rma_grace_period_revoke_' ~ row.gracePeriod.id) }}" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" {{ sylius_test_html_attribute('grace-period-revoke', row.reason.code) }}>
+                                    {{ ux_icon('tabler:x', {class: 'icon'}) }}
+                                    {{ 'madcoders_rma.admin.grace_period.revoke'|trans }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-body border-top">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            <div class="row g-3">
+                <div class="col-md-4">{{ form_row(form.reason) }}</div>
+                <div class="col-md-3">{{ form_row(form.extraDays) }}</div>
+                <div class="col-md-5">{{ form_row(form.note) }}</div>
+            </div>
+            {{ form_row(form._token) }}
+            <button type="submit" class="btn btn-primary" {{ sylius_test_html_attribute('grace-period-save') }}>
+                {{ 'madcoders_rma.admin.grace_period.save'|trans }}
+            </button>
+        {{ form_end(form, {'render_rest': false}) }}
+    </div>
+
+    <div class="card-body border-top">
+        <h4 class="card-subtitle mb-3">{{ 'madcoders_rma.admin.grace_period.history_header'|trans }}</h4>
+        <div class="list-group list-group-flush" {{ sylius_test_html_attribute('grace-period-history') }}>
+            {% for entry in history %}
+                <div class="list-group-item px-0" {{ sylius_test_html_attribute('grace-period-history-entry', entry.action) }}>
+                    <div class="text-secondary small">{{ entry.createdAt|date('Y-m-d H:i') }}</div>
+                    <div>
+                        <strong>{{ entry.author.firstName }} {{ entry.author.lastName }}</strong>
+                        {{ ('madcoders_rma.admin.grace_period.history.' ~ entry.action)|trans({
+                            '%reason%': entry.reasonCode,
+                            '%days%': entry.extraDays,
+                            '%previous%': entry.previousExtraDays,
+                        }) }}
+                    </div>
+                    {% if entry.note is not null %}
+                        <div class="text-secondary">{{ entry.note }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0">{{ 'madcoders_rma.admin.grace_period.no_history'|trans }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -69,6 +69,14 @@ sylius_twig_hooks:
                 template: '@MadcodersSyliusRmaPlugin/Admin/Product/_nonReturnable.html.twig'
                 priority: -100
 
+        # Per-order return grace periods (#67, #76): grant, change or revoke extra days on a
+        # return reason for this order. Main column of the admin order page, after shipments.
+        # Replaces the 1.x `sylius.admin.order.show.summary` sylius_ui block.
+        'sylius_admin.order.show.content.sections#left':
+            madcoders_rma_grace_periods:
+                template: '@MadcodersSyliusRmaPlugin/Admin/Order/_gracePeriods.html.twig'
+                priority: -100
+
         # Admin order-return show page. It is a custom controller route (not a crud resource),
         # so - like the dashboard - it declares its own hook tree pointing at the shared admin
         # chrome (sidebar, navbar, content wrapper) and disables the crud-metadata-only hookables.

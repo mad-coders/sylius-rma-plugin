@@ -16,7 +16,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   [docs/upgrade-sylius-2/ROADMAP.md](docs/upgrade-sylius-2/ROADMAP.md); phases 1-8 are done,
   so the branch installs and the full CI pipeline (static analysis, PHPUnit, fixtures, Behat)
   runs ungated. Sylius 1.12 and 1.13 support continues on the 1.x branches.
-- **The 1.3 line is merged up through 1.3.1**: every fix and feature released as
+- **The 1.3 and 1.4 lines are merged up through 1.3.1 and 1.4.0-rc.1**: every fix and feature released as
   1.3.0-rc.5 through 1.3.1 is now on the 2.0 line as well (see those sections below),
   including the return reason and return consent slug HTTP 500 fixes
   ([#66](https://github.com/mad-coders/sylius-rma-plugin/issues/66),
@@ -49,6 +49,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ### Added
 
+- **Per-order return reason grace periods** (carried up from 1.4.0-rc.1, see that section
+  below): the "Return grace periods" panel on the admin order page lets an admin give one order
+  extra days on one return reason, change or revoke them, with an audit history. On the 2.0 line
+  the panel is a Tabler card hooked into `sylius_admin.order.show.content.sections#left` and
+  rendered inline through the new `madcoders_rma_grace_period_panel()` Twig function (a
+  `render(controller())` sub-request inside a Twig hook breaks the twig-hooks profiler in debug
+  mode). Ships migration `Version20261007000000` with the same version as on 1.4, so shops
+  upgrading from 1.4.0-rc.1 do not run it twice
+  ([#76](https://github.com/mad-coders/sylius-rma-plugin/issues/76)).
 - **Sylius 2.3 support**: CI now runs every job on PHP 8.2 + Sylius 2.2 and on PHP 8.3 + Sylius
   2.3. The `api-platform/{doctrine-orm,state,symfony}` dev constraints are widened to
   `~4.2.1 || ^4.3.17` (Sylius 2.3 needs API Platform 4.3+; the 4.3 route-warmup failure that led
@@ -97,6 +106,33 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   ([#26](https://github.com/mad-coders/sylius-rma-plugin/issues/26),
   [#27](https://github.com/mad-coders/sylius-rma-plugin/issues/27),
   [#28](https://github.com/mad-coders/sylius-rma-plugin/issues/28)).
+
+## [1.4.0-rc.1] - 2026-10-08
+
+First release candidate for the 1.4 line, adding per-order grace periods for return reason
+deadlines on top of 1.3.1. Ships one Doctrine migration (`Version20261007000000`). Upgrading from
+1.3.x: see [UPGRADE.md](UPGRADE.md#upgrade-from-13x-to-140).
+
+### Added
+
+- **Per-order grace periods for return reason deadlines**
+  ([#67](https://github.com/mad-coders/sylius-rma-plugin/issues/67)): an admin can give one order
+  extra days (1-365, with an optional note) on a return reason from a new panel on the Sylius admin
+  order page, change them, or revoke them. The extended reason is offered on the account and guest
+  return forms and brings back the Return button until `deadlineToReturn + extra days` have passed
+  since the first shipment; other orders and other reasons are unaffected, and a grace period never
+  bypasses the shipment, order state, returnable quantity or enabled-reason rules. Every grant,
+  change and revocation is audited (admin, time, previous and new days, note) on the same panel.
+  **Run the new migration** (`Version20261007000000`): it creates
+  `madcoders_rma_order_return_reason_grace_period` and
+  `madcoders_rma_order_return_reason_grace_period_log`. Applications that replaced
+  `ReturnDeadlineCheckerInterface` must implement the new `GraceAwareReturnDeadlineCheckerInterface`
+  for grace periods to apply.
+
+### Changed
+
+- Repo-internal only: CI now also runs on pushes to the `1.3` and `1.4` release lines, so every
+  merge into them is verified, not only the pull request.
 
 ## [1.3.1] - 2026-10-06
 
@@ -546,7 +582,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...HEAD
+[1.4.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...1.4.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.2.0...1.3.0
 [1.3.0-rc.8]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0-rc.7...1.3.0-rc.8
