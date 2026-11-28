@@ -13,6 +13,10 @@ inputs:
         description: "Sylius minor line to narrow the root constraint to, e.g. 1.12. Leave empty to resolve the root constraint as-is (the 2.0 line)."
         required: false
         default: ""
+    platform-php:
+        description: "Overrides composer.json config.platform.php (e.g. 8.3.0) so the resolution targets the job's PHP version. Leave empty to keep the pinned platform."
+        required: false
+        default: ""
     composer-options:
         description: "Extra flags for the composer update call, e.g. --no-scripts"
         required: false
@@ -29,8 +33,14 @@ runs:
               tools: composer:v2
               coverage: none
 
-        # Skipped when no line is given: the 2.0 branch supports a single Sylius major
-        # (`^2.2`), so it resolves the root constraint instead of narrowing it.
+        # composer.json pins config.platform.php to the lowest supported PHP (8.2.0) for local
+        # resolutions; a job on a newer PHP (Sylius 2.3 needs ^8.3) overrides it here.
+        - name: Target PHP ${{ inputs.platform-php }} for dependency resolution
+          if: inputs.platform-php != ''
+          shell: bash
+          run: composer config platform.php "${{ inputs.platform-php }}"
+
+        # Skipped when no line is given: the root constraint is then resolved as-is.
         - name: Pin Sylius to the ${{ inputs.sylius-version }} line
           if: inputs.sylius-version != ''
           shell: bash

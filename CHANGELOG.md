@@ -47,8 +47,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   `Twig\Extension\AttributeExtension` service instead, because Symfony 6.4's twig-bridge has no
   such tag.
 
+### Added
+
+- **Sylius 2.3 support**: CI now runs every job on PHP 8.2 + Sylius 2.2 and on PHP 8.3 + Sylius
+  2.3. The `api-platform/{doctrine-orm,state,symfony}` dev constraints are widened to
+  `~4.2.1 || ^4.3.17` (Sylius 2.3 needs API Platform 4.3+; the 4.3 route-warmup failure that led
+  to the `~4.2.1` pin no longer reproduces on 4.4). The test application registers
+  `KnpGaufretteBundle` only when it is installed (Sylius 2.3 removed it), and `behat.yml.dist` no
+  longer imports Sylius' own Behat suites (2.3 ships them as `suites.php`; no plugin suite uses
+  them) ([#81](https://github.com/mad-coders/sylius-rma-plugin/issues/81)).
+
 ### Fixed
 
+- **PHP 8.4 deprecations**: `ReturnController::errorRedirect()` and
+  `RmaProductViewExtension::findProductByVariantCode()` declared implicitly nullable parameters,
+  which PHP 8.4 deprecates (and which broke two Behat scenarios there); both are now explicitly
+  nullable ([#81](https://github.com/mad-coders/sylius-rma-plugin/issues/81)).
 - **`composer audit` policy is honest again**: `composer.json` carried a
   `config.policy.advisories.ignore` block that is not part of Composer's schema and therefore
   never suppressed anything, alongside four advisory IDs inherited from the Sylius 1.12/1.13
