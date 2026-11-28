@@ -131,8 +131,10 @@ class GracePeriodManagerTest extends UnitTestCase
         $order = $this->order();
         $reason = $this->reason('damaged');
         $this->repository->findOneBy(['order' => $order, 'reason' => $reason])->willReturn(null);
-        $this->objectManager->persist(Argument::any())->willReturn(null);
-        $this->objectManager->flush()->willReturn(null);
+        // Expectations rather than willReturn(null): persist()/flush() are void in newer
+        // doctrine/persistence (resolved with Sylius 2.3), and Prophecy rejects return values there.
+        $this->objectManager->persist(Argument::any())->shouldBeCalled();
+        $this->objectManager->flush()->shouldBeCalled();
 
         $log = $this->manager->grant($order, $reason, 5, '   ', $this->author());
 
