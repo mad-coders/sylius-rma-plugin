@@ -9,10 +9,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+## [2.0.0-rc.1] - 2026-11-28
+
+First release candidate of the Sylius 2 line: the plugin runs on Sylius 2.2 (PHP 8.2+) and
+Sylius 2.3 (PHP 8.3+). Sylius 1.12 and 1.13 stay on the 1.x line. Ships one new Doctrine
+migration for this line, `Version20260914000000` (return consent slug nullable, carried up from
+1.3.1); run `doctrine:migrations:migrate` after upgrading.
+
+Not in this release candidate: the per-order return reason grace periods released in 1.4.0-rc.1
+([#76](https://github.com/mad-coders/sylius-rma-plugin/issues/76)) and the 1.x to 2.0 upgrade
+guide in UPGRADE.md ([#82](https://github.com/mad-coders/sylius-rma-plugin/issues/82)).
+
 ### Changed
 
 - **Sylius 2 line begins (2.0 branch)**: the plugin now targets `sylius/sylius ^2.2`
-  (Symfony ^6.4 || ^7.x, PHP ^8.2). The migration is tracked in
+  (Sylius 2.2 and 2.3, Symfony ^6.4 || ^7.x, PHP ^8.2). The migration is tracked in
   [docs/upgrade-sylius-2/ROADMAP.md](docs/upgrade-sylius-2/ROADMAP.md); phases 1-8 are done,
   so the branch installs and the full CI pipeline (static analysis, PHPUnit, fixtures, Behat)
   runs ungated. Sylius 1.12 and 1.13 support continues on the 1.x branches.
@@ -546,7 +557,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...HEAD
+[2.0.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...2.0.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.2.0...1.3.0
 [1.3.0-rc.8]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0-rc.7...1.3.0-rc.8
