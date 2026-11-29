@@ -15,9 +15,12 @@ madcoders_rma_shop:
     requirements:
         _locale: ^[a-z]{2}(?:_[A-Z]{2})?$
 
+# Same prefix as Sylius' own admin routes, so the plugin's admin pages always sit under the
+# admin firewall and its access_control rule (sylius.security.admin_regex), including shops
+# that change the admin path with SYLIUS_ADMIN_ROUTING_PATH_NAME.
 madcoders_rma_admin:
     resource: "@MadcodersSyliusRmaPlugin/Resources/config/routing/admin_routing.yml"
-    prefix: /admin
+    prefix: /%sylius_admin.path_name%
 
 madcoders_rma_credits:
     path: /madcoders/rma/credits

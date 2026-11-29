@@ -28,15 +28,16 @@ form and submit a return request from a delivered order.
 | :--- | :--- |
 | PHP  | 8.2+ (8.3+ for Sylius 2.3) |
 | Sylius | 2.2, 2.3 |
-| Symfony | 6.4 - 7.x |
+| Symfony | 7.3+ (the plugin registers its Twig functions with `#[AsTwigFunction]`, which TwigBundle supports from 7.3) |
 
-CI tests two combinations: PHP 8.2 with Sylius 2.2, and PHP 8.3 with Sylius 2.3.
+CI tests two combinations: PHP 8.2 with Sylius 2.2, and PHP 8.3 with Sylius 2.3, both on
+Symfony 7.4.
 
 ## Installation
 
 1. Add as dependency in `composer.json`
 ```shell
-composer require madcoders/sylius-rma-plugin
+composer require madcoders/sylius-rma-plugin:^2.0@rc
 ```
 
 2. Enable plugin in `config/bundles.php`:
@@ -62,7 +63,7 @@ php bin/console doctrine:migrations:migrate
 
 ## Configuration
 
-All settings live under the `madcoders_rma` key (`config/packages/madcoders_rma.yaml`) and are
+All settings live under the `madcoders_sylius_rma` key (`config/packages/madcoders_sylius_rma.yaml`) and are
 optional; the defaults below match the plugin's out-of-the-box behaviour.
 
 | Setting | Env var | Type | Default | Effect |
@@ -71,6 +72,7 @@ optional; the defaults below match the plugin's out-of-the-box behaviour.
 | `gotenberg_url` | `GOTENBERG_URL` | string | `http://127.0.0.1:3000` | Base URL of the Gotenberg instance used to render the PDF. Only used when `return_form_pdf_enabled` is true. |
 | `allow_unpaid_withdrawal` | `MADCODERS_RMA_ALLOW_UNPAID_WITHDRAWAL` | bool | `true` | Offer instant withdrawal of unpaid, not-yet-shipped orders (cancels the Sylius order). When `false`, unpaid orders are not offered withdrawal. See [below](#optional-instant-withdrawal-of-unpaid-orders). |
 | `require_additional_information` | `MADCODERS_RMA_REQUIRE_ADDITIONAL_INFORMATION` | bool | `false` | Show and require the "Additional information" section (bank account number, account holder name, bank name / BIC-SWIFT) for refund handling on the return **and** withdrawal forms. When `false`, the section is hidden and not required. See [below](#optional-require-additional-information-on-the-return-form). |
+| `limit_auth_attempts` | `MADCODERS_RMA_LIMIT_AUTH_ATTEMPTS` | bool | `true` | Rate-limit the guest auth-code endpoints (code request and verification) per client IP and order number; over the limit they return HTTP 429 with `Retry-After`. Set to `false` only when the application already has its own rate limiter. |
 | `resources.*` | - | map | Sylius defaults | Standard Sylius ResourceBundle overrides (model / interface / controller / factory / repository / form) for the plugin's entities. |
 
 Store data managed in the **Sylius admin** rather than config files: the return address per channel,
@@ -83,8 +85,8 @@ default** and requires a reachable [Gotenberg](https://gotenberg.dev/) instance 
 HTTP API for document conversion, built on headless Chromium). To enable it:
 
 ```yaml
-# config/packages/madcoders_rma.yaml
-madcoders_rma:
+# config/packages/madcoders_sylius_rma.yaml
+madcoders_sylius_rma:
     return_form_pdf_enabled: true
     gotenberg_url: '%env(GOTENBERG_URL)%' # defaults to http://127.0.0.1:3000
 ```
@@ -111,8 +113,8 @@ MADCODERS_RMA_ALLOW_UNPAID_WITHDRAWAL=false
 or override the parameter directly:
 
 ```yaml
-# config/packages/madcoders_rma.yaml
-madcoders_rma:
+# config/packages/madcoders_sylius_rma.yaml
+madcoders_sylius_rma:
     allow_unpaid_withdrawal: false
 ```
 
@@ -152,8 +154,8 @@ MADCODERS_RMA_REQUIRE_ADDITIONAL_INFORMATION=true
 or override the parameter directly:
 
 ```yaml
-# config/packages/madcoders_rma.yaml
-madcoders_rma:
+# config/packages/madcoders_sylius_rma.yaml
+madcoders_sylius_rma:
     require_additional_information: true
 ```
 
@@ -202,8 +204,9 @@ class Product extends BaseProduct implements NonReturnableProductInterface
 ```
 
 Then run the plugin migration (it adds the `non_returnable` column to `sylius_product`). The
-checkbox is added to the admin product form automatically (a form-type extension, rendered via the
-`sylius.admin.product.tab_details` template event) once the model implements the interface. To
+checkbox is added to the admin product form automatically (a form-type extension, rendered in the
+`sylius_admin.product.{create,update}.content.form.sections.general` Twig hooks) once the model
+implements the interface. To
 source the flag from somewhere other than the product entity, replace
 [`ProductReturnabilityCheckerInterface`](#customizations).
 
@@ -236,8 +239,9 @@ for grace periods to apply; a checker that does not implement it keeps the base 
 ## Returns state machine
 
 Every return form is an `OrderReturn` entity driven by a single
-[winzou state machine](src/Resources/config/config.yml) (graph `return_status`,
-property `orderReturnStatus`). A form is created in `draft` and then moves through the
+[Symfony Workflow state machine](src/Resources/config/config.yml) (workflow `return_status`,
+property `orderReturnStatus`), used through the Sylius state-machine abstraction
+(`Sylius\Abstraction\StateMachine\StateMachineInterface`). A form is created in `draft` and then moves through the
 graph depending on whether the customer is filing a **return** or **withdrawing**
 (cancelling) a pre-shipment order. The same graph also carries the admin-side resolution
 of a withdrawal request.
@@ -319,12 +323,13 @@ stateDiagram-v2
 
 ### Transitions and notifications
 
-Several transitions fire `after` callbacks (changelog updates and customer e-mails),
-configured in [`config.yml`](src/Resources/config/config.yml). The `withdraw` transition uses
-winzou `from`-filtered callbacks so the instant (customer) and admin-approved cases send different
-notifications:
+Several transitions trigger follow-up work (changelog updates and customer e-mails) through
+`workflow.return_status.completed.<transition>` listeners in
+`Madcoders\SyliusRmaPlugin\Workflow\OrderReturnWorkflowSubscriber`. The `withdraw` transition is
+declared from both `draft` and `withdrawal_request`; the listener branches on the from-place so
+the instant (customer) and admin-approved cases send different notifications:
 
-| Transition | From | To | After callback |
+| Transition | From | To | Follow-up (workflow listener) |
 | :--- | :--- | :--- | :--- |
 | `new` | `draft` | `new` | - |
 | `complete` | `new` | `completed` | changelog update |
@@ -337,10 +342,10 @@ notifications:
 ## Customizations
 
 Which RMA path an order is offered - return, withdrawal, or instant withdrawal - is decided by small
-single-method **eligibility checkers**. Each one is bound to an interface (with a default service
-alias) and is consumed everywhere through that interface (controllers, the
+single-method **eligibility checkers**. Each one implements an interface and is registered under a
+service id that the plugin injects everywhere it is used (controllers, the
 [`rma_order_can_start_rma()`](#returns-state-machine) Twig function, the reason provider), so you can
-change a rule for the whole plugin by pointing the alias at your own implementation.
+change a rule for the whole plugin by decorating that service id.
 
 | Interface (`Madcoders\SyliusRmaPlugin\Services\...`) | Method | Decides | Default service id (`madcoders.sylius_rma_plugin.services...`) |
 | :--- | :--- | :--- | :--- |
@@ -350,19 +355,18 @@ change a rule for the whole plugin by pointing the alias at your own implementat
 | `Reason\ReturnReasonEligibilityCheckerInterface` | `isEligible(OrderInterface, OrderReturnReasonInterface)` | whether a given return reason is offered (deadline since shipment) | `.reason.return_reason_eligibility_checker` |
 | `ProductReturnabilityCheckerInterface` | `isReturnable(ProductVariantInterface)` | whether a single ordered variant may be added to a return (item-level) | `.product_returnability_checker` |
 
-To replace one, implement its interface and alias it in your application:
+To replace one, implement its interface and decorate the default service id. The plugin's own
+services reference that id, so re-aliasing the interface alone would not reach them:
 
 ```yaml
 # config/services.yaml
 services:
-    App\Rma\MyWithdrawalEligibilityChecker: ~
-
     # take over the rule everywhere it is used
-    Madcoders\SyliusRmaPlugin\Services\Withdrawal\WithdrawalEligibilityCheckerInterface:
-        alias: App\Rma\MyWithdrawalEligibilityChecker
+    App\Rma\MyWithdrawalEligibilityChecker:
+        decorates: madcoders.sylius_rma_plugin.services.withdrawal.eligibility_checker
 ```
 
-Prefer to keep the default behaviour and only add to it? Decorate the default service instead:
+Prefer to keep the default behaviour and only add to it? Pass the decorated service in:
 
 ```yaml
 services:

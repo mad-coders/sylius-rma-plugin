@@ -4,10 +4,14 @@ Entry point for AI agents and contributors working on **madcoders/sylius-rma-plu
 Sylius RMA (Return Merchandise Authorization) plugin that lets shop customers create and
 submit return requests and lets admins manage them.
 
-## Current focus: upgrade to Sylius 1.12
+## This branch: the Sylius 2 line (2.0)
 
-The plugin is being upgraded from Sylius `~1.8 || ~1.9` to **Sylius `~1.12.0`** on
-**PHP `^8.2`** and **Symfony `^6.4`**. Work is tracked in `ai/tasks/` (files `01`..`08`).
+This is the **2.0 line** of the plugin: **Sylius `^2.2`** (2.2 and 2.3 are tested in CI),
+**PHP `^8.2`** (Sylius 2.3 needs `^8.3`) and **Symfony `^7.3`** (TwigBundle 7.3+, enforced by a Composer conflict). The return lifecycle is
+a Symfony Workflow and the UI is built with `sylius/twig-hooks` and Tabler. The 1.x branches
+(`1.3`, `1.4`) keep Sylius 1.12/1.13 support; fixes land there first and are merged up into
+`2.0`. The migration to Sylius 2 is recorded in `docs/upgrade-sylius-2/ROADMAP.md`; integrator
+upgrade notes are in `UPGRADE.md`.
 
 ## Read first
 
@@ -24,13 +28,14 @@ not as upfront reading for every task:
   `docs/adr-log/README.md`. A glance-level list is under "Architectural decisions" below.
 - `ai/architecture.md` - the full structural map (entities, resources, grids, state machine,
   controllers, services, routing, templates).
-- `ai/tasks/` - the ordered Sylius 1.12 upgrade task breakdown (a record of the upgrade work;
+- `docs/upgrade-sylius-2/ROADMAP.md` - the Sylius 2 migration (phases, hook mapping, risks).
+- `ai/tasks/` - task records (the Sylius 1.12 upgrade, features such as grace periods;
   `10-qa-tooling-decision.md` tracks the decision to drop Psalm and PhpSpec).
 
 ## Looking things up (Sylius docs & code examples)
 
 Don't guess at Sylius/Symfony/Doctrine APIs from memory - they shift between versions and
-this project pins specific ones (Sylius `~1.12`, Symfony `^6.4`, PHP `^8.2`). When you need
+this project pins specific ones (Sylius `^2.2`, Symfony `^7.3`, PHP `^8.2`). When you need
 framework behaviour, configuration, or a usage example, use the MCP tools:
 
 - **context7** (`mcp__context7__*`) - fetch current, version-correct documentation for
@@ -38,8 +43,8 @@ framework behaviour, configuration, or a usage example, use the MCP tools:
   library id, then query the docs. Prefer this over training-memory for anything
   version-sensitive (resource config, grids, state machine, mailer, forms, security voters).
 - **grep-app** (`mcp__grep-app__*`) - search real-world code across public repositories for
-  concrete usage patterns (e.g. how other Sylius plugins wire a resource, a grid, or a
-  `winzou_state_machine` callback). Use it to confirm idioms before writing new code.
+  concrete usage patterns (e.g. how other Sylius 2 plugins wire a resource, a grid, or a
+  Twig hook). Use it to confirm idioms before writing new code.
 
 Reach for these whenever you're unsure about an API or want a worked example; cite what you
 found in the change rationale.
@@ -47,8 +52,7 @@ found in the change rationale.
 ## Golden rule
 
 **Run the relevant tests after each change.** Make one logical change, run the matching
-gate, confirm green, then continue. Keep diffs minimal and targeted - this is an upgrade,
-not a rewrite.
+gate, confirm green, then continue. Keep diffs minimal and targeted.
 
 ## Layout
 
@@ -68,16 +72,27 @@ area it governs, and don't introduce a second way of doing the same thing. At a 
 - [0002](docs/adr-log/0002-doctrine-xml-mapped-superclasses.md) - Doctrine mapping as XML
   mapped-superclasses (no attributes/annotations)
 - [0003](docs/adr-log/0003-xml-service-wiring.md) - service wiring in XML, modular by concern
-- [0004](docs/adr-log/0004-return-lifecycle-state-machine.md) - return lifecycle via a
-  `winzou_state_machine` (drive status through transitions, never set it directly)
+- [0004](docs/adr-log/0004-return-lifecycle-state-machine.md) - return lifecycle via a state
+  machine (drive status through transitions, never set it directly); on this line superseded
+  by 0015 for the mechanism
 - [0005](docs/adr-log/0005-guest-auth-code-and-voter-authorization.md) - guest auth-code flow
   plus voter/authorizer-based authorization
 - [0006](docs/adr-log/0006-presentation-conventions.md) - presentation conventions (YAML
-  routing/grids, form idioms, translation keys; no hardcoded strings)
-- [0007](docs/adr-log/0007-pdf-and-schema-migrations.md) - PDFs via `knp_snappy`; schema
-  changes via Doctrine migrations
+  routing/grids, form idioms, translation keys; no hardcoded strings); template-event parts
+  superseded by 0016
+- [0007](docs/adr-log/0007-pdf-and-schema-migrations.md) - schema changes via Doctrine
+  migrations (its PDF part is superseded by 0013)
 - [0008](docs/adr-log/0008-quality-tooling.md) - quality tooling: PHPStan + ECS + PHPUnit +
   Behat via Make (Psalm and PhpSpec dropped)
+- [0009](docs/adr-log/0009-conventional-commits.md) to
+  [0012](docs/adr-log/0012-rector-and-php82-modernization.md) - Conventional Commits, GitHub
+  Actions CI, the opt-in return-form PDF, Rector + PHP 8.2 modernization
+- [0013](docs/adr-log/0013-gotenberg-pdf-generation.md) - return-form PDFs rendered by Gotenberg
+- [0014](docs/adr-log/0014-per-order-grace-periods.md) - per-order return reason grace periods
+- [0015](docs/adr-log/0015-symfony-workflow-state-machine.md) - return lifecycle via Symfony
+  Workflow behind `Sylius\Abstraction\StateMachine\StateMachineInterface` (2.0 line)
+- [0016](docs/adr-log/0016-twig-hooks-presentation.md) - presentation via `sylius/twig-hooks`
+  and Tabler; extension points live in `src/Resources/config/twig_hooks.yaml` (2.0 line)
 
 When you make a new load-bearing decision, add an ADR (copy the next number; see
 `docs/adr-log/README.md`).
@@ -147,21 +162,18 @@ make serve-test      # test server on 8081 (separate terminal, keep running)
 make behat-js        # JavaScript Behat suite
 ```
 
-Test application setup (one-time, run inside `tests/Application/`):
-```
-APP_ENV=test bin/console doctrine:database:create
-APP_ENV=test bin/console doctrine:schema:create
-APP_ENV=test bin/console assets:install public
-```
+Test application setup (one-time): `make backend-test` creates the `test` and `test_pdf`
+databases and schemas, `make frontend` builds and installs the assets.
 
-## Test status (Sylius 1.12)
+`make behat` runs two Behat profiles: the default profile (PDF disabled) and the `pdf` profile
+on the `test_pdf` kernel environment, where `return_form_pdf_enabled` is on and Gotenberg is
+replaced by a recording generator.
 
-- PHPUnit, PHPStan (with `phpstan-baseline.neon`), and ECS: all green.
-- Non-JS Behat: 26/27 scenarios pass. The one remaining failure
-  (`features/managing_address_in_configuration.feature` - "successfully edited"
-  notification) is a pre-existing mismatch: the plugin shows its own flash message
-  ("Configuration updated") while the generic Sylius step asserts the core text
-  "has been successfully updated.". It is unrelated to the 1.12 upgrade.
+## Test status (2.0 line)
+
+- PHPStan (level max, with `phpstan-baseline.neon`), ECS, Rector dry-run and PHPUnit: green.
+- Non-JS Behat: all scenarios pass on both profiles.
+- CI runs every job on PHP 8.2 + Sylius 2.2 and on PHP 8.3 + Sylius 2.3.
 
 ## Toolchain (verified locally)
 
