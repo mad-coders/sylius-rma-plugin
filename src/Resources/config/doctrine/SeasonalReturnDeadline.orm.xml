@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+This file is part of package:
+Sylius RMA Plugin
+
+@copyright MADCODERS Team (www.madcoders.co)
+@licence For the full copyright and license information, please view the LICENSE
+
+Architects of this package:
+@author Leonid Moshko <l.moshko@madcoders.pl>
+@author Piotr Lewandowski <p.lewandowski@madcoders.pl>
+-->
+
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping http://doctrine-project.org/schemas/orm/doctrine-mapping.xsd"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
+>
+
+    <mapped-superclass name="Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadline"
+                       table="madcoders_rma_seasonal_return_deadline">
+        <id name="id" type="integer" column="id">
+            <generator strategy="AUTO"/>
+        </id>
+
+        <field name="code" column="code" type="string" unique="true" />
+        <field name="name" column="name" type="string" />
+        <field name="enabled" column="enabled" type="boolean" />
+        <field name="placedFrom" column="placed_from" type="date" />
+        <field name="placedTo" column="placed_to" type="date" />
+        <field name="type" column="type" type="string" length="20" />
+        <field name="days" column="days" type="integer" nullable="true" />
+        <field name="untilDate" column="until_date" type="date" nullable="true" />
+
+        <field name="createdAt" column="created_at" type="datetime">
+            <gedmo:timestampable on="create"/>
+        </field>
+        <field name="updatedAt" column="updated_at" type="datetime" nullable="true">
+            <gedmo:timestampable on="update"/>
+        </field>
+
+        <many-to-many field="channels" target-entity="Sylius\Component\Channel\Model\ChannelInterface">
+            <order-by>
+                <order-by-field name="id" />
+            </order-by>
+            <join-table name="madcoders_rma_seasonal_return_deadline_channels">
+                <join-columns>
+                    <join-column name="seasonal_return_deadline_id" referenced-column-name="id" nullable="false" on-delete="CASCADE" />
+                </join-columns>
+                <inverse-join-columns>
+                    <join-column name="channel_id" referenced-column-name="id" nullable="false" on-delete="CASCADE" />
+                </inverse-join-columns>
+            </join-table>
+        </many-to-many>
+
+        <many-to-many field="reasons" target-entity="Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface">
+            <order-by>
+                <order-by-field name="id" />
+            </order-by>
+            <join-table name="madcoders_rma_seasonal_return_deadline_reasons">
+                <join-columns>
+                    <join-column name="seasonal_return_deadline_id" referenced-column-name="id" nullable="false" on-delete="CASCADE" />
+                </join-columns>
+                <inverse-join-columns>
+                    <join-column name="reason_id" referenced-column-name="id" nullable="false" on-delete="CASCADE" />
+                </inverse-join-columns>
+            </join-table>
+        </many-to-many>
+    </mapped-superclass>
+</doctrine-mapping>

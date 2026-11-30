@@ -37,6 +37,12 @@ Architects of this package:
             <tag name="form.type"/>
         </service>
 
+        <service id="madcoders.sylius_rma_plugin.form.type.seasonal_return_deadline" class="Madcoders\SyliusRmaPlugin\Form\Type\SeasonalReturnDeadlineType">
+            <argument>%madcoders_rma.model.seasonal_return_deadline.class%</argument>
+            <argument>%madcoders_rma.model.order_return_reason.class%</argument>
+            <tag name="form.type"/>
+        </service>
+
         <service id="madcoders.sylius_rma_plugin.services.reason.return_deadline_checker"
                  class="Madcoders\SyliusRmaPlugin\Services\Reason\ElapsedDaysReturnDeadlineChecker" />
         <service id="Madcoders\SyliusRmaPlugin\Services\Reason\ReturnDeadlineCheckerInterface"
@@ -49,10 +55,24 @@ Architects of this package:
         <service id="Madcoders\SyliusRmaPlugin\Services\Reason\ReturnReasonGracePeriodResolverInterface"
                  alias="madcoders.sylius_rma_plugin.services.reason.return_reason_grace_period_resolver" />
 
+        <service id="madcoders.sylius_rma_plugin.services.clock"
+                 class="Madcoders\SyliusRmaPlugin\Services\Clock\SystemClock" />
+        <service id="Madcoders\SyliusRmaPlugin\Services\Clock\ClockInterface"
+                 alias="madcoders.sylius_rma_plugin.services.clock" />
+
+        <service id="madcoders.sylius_rma_plugin.services.reason.seasonal_return_deadline_resolver"
+                 class="Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalReturnDeadlineResolver">
+            <argument type="service" id="madcoders_rma.repository.seasonal_return_deadline" />
+        </service>
+        <service id="Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalReturnDeadlineResolverInterface"
+                 alias="madcoders.sylius_rma_plugin.services.reason.seasonal_return_deadline_resolver" />
+
         <service id="madcoders.sylius_rma_plugin.services.reason.return_reason_eligibility_checker"
                  class="Madcoders\SyliusRmaPlugin\Services\Reason\ReturnReasonEligibilityChecker">
             <argument type="service" id="madcoders.sylius_rma_plugin.services.reason.return_deadline_checker" />
             <argument type="service" id="madcoders.sylius_rma_plugin.services.reason.return_reason_grace_period_resolver" />
+            <argument type="service" id="madcoders.sylius_rma_plugin.services.reason.seasonal_return_deadline_resolver" />
+            <argument type="service" id="madcoders.sylius_rma_plugin.services.clock" />
         </service>
         <service id="Madcoders\SyliusRmaPlugin\Services\Reason\ReturnReasonEligibilityCheckerInterface"
                  alias="madcoders.sylius_rma_plugin.services.reason.return_reason_eligibility_checker" />

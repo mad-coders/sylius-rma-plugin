@@ -1,0 +1,5 @@
+{% if data.type == 'until_date' %}
+    {{ 'madcoders_rma.admin.seasonal_deadline.grid.until_date'|trans({'%date%': data.untilDate ? data.untilDate|date('Y-m-d') : ''}) }}
+{% else %}
+    {{ 'madcoders_rma.admin.seasonal_deadline.grid.days'|trans({'%days%': data.days}) }}
+{% endif %}

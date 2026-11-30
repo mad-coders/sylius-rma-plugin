@@ -19,6 +19,8 @@ namespace Madcoders\SyliusRmaPlugin\Services\GracePeriod;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodLogInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalDeadlineMatch;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalReturnDeadlineResolverInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
@@ -39,6 +41,7 @@ final readonly class OrderGracePeriodOverviewProvider
         private RepositoryInterface $reasonRepository,
         private RepositoryInterface $gracePeriodRepository,
         private RepositoryInterface $gracePeriodLogRepository,
+        private ?SeasonalReturnDeadlineResolverInterface $seasonalDeadlineResolver = null,
     ) {
     }
 
@@ -68,18 +71,54 @@ final readonly class OrderGracePeriodOverviewProvider
             }
 
             $deadline = $reason->getDeadlineToReturn();
+            $graceDays = $gracePeriod?->getExtraDays() ?? 0;
+            $lastReturnDay = null === $deadline || null === $shippedAt
+                ? null
+                : self::lastReturnDay($shippedAt, $deadline + $graceDays);
+
+            // Same rule as the eligibility check: the later of the base deadline and the most
+            // generous seasonal rule (#99), extended by the grace days either way.
+            $seasonalMatch = $this->seasonalMatch($order, $reason, $shippedAt, $deadline);
+            if (null !== $seasonalMatch) {
+                $lastReturnDay = SeasonalDeadlineMatch::addDays($seasonalMatch->endsBefore, $graceDays)->sub(new \DateInterval('PT1S'));
+            }
+
             $rows[] = new GracePeriodOverviewRow(
                 $reason,
                 $deadline ?? 0,
                 $gracePeriod,
-                null === $deadline || null === $shippedAt
-                    ? null
-                    : self::lastReturnDay($shippedAt, $deadline + ($gracePeriod?->getExtraDays() ?? 0)),
+                $lastReturnDay,
                 $grantable,
+                $seasonalMatch?->rule,
             );
         }
 
         return $rows;
+    }
+
+    /**
+     * The seasonal match for an enabled reason, only when it ends later than the base deadline.
+     */
+    private function seasonalMatch(
+        OrderInterface $order,
+        OrderReturnReasonInterface $reason,
+        ?\DateTimeImmutable $shippedAt,
+        ?int $deadline,
+    ): ?SeasonalDeadlineMatch {
+        if (null === $shippedAt || null === $this->seasonalDeadlineResolver || !$reason->isEnabled()) {
+            return null;
+        }
+
+        $match = $this->seasonalDeadlineResolver->resolve($order, $reason, $shippedAt);
+        if (null === $match) {
+            return null;
+        }
+
+        if (null !== $deadline && $match->endsBefore <= SeasonalDeadlineMatch::addDays($shippedAt, $deadline + 1)) {
+            return null;
+        }
+
+        return $match;
     }
 
     /**

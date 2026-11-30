@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Madcoders\SyliusRmaPlugin\Services\Reason;
 
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
+use Madcoders\SyliusRmaPlugin\Services\Clock\ClockInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
@@ -37,6 +38,8 @@ final readonly class ReturnReasonEligibilityChecker implements ReturnReasonEligi
     public function __construct(
         private ReturnDeadlineCheckerInterface $returnDeadlineChecker,
         private ?ReturnReasonGracePeriodResolverInterface $gracePeriodResolver = null,
+        private ?SeasonalReturnDeadlineResolverInterface $seasonalDeadlineResolver = null,
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -53,6 +56,27 @@ final readonly class ReturnReasonEligibilityChecker implements ReturnReasonEligi
         }
 
         $graceDays = $this->gracePeriodResolver?->getExtraDays($order, $reason) ?? 0;
+        if ($this->isWithinBaseDeadline($reason, $shippedAt, $graceDays)) {
+            return true;
+        }
+
+        // A reason without a deadline is never offered (#92); a seasonal rule does not change that.
+        if (null === $reason->getDeadlineToReturn()) {
+            return false;
+        }
+
+        // A seasonal rule (#99) can only lengthen the window: the most generous deadline wins, so
+        // it is checked as an alternative, and per-order grace days extend it as well (ADR 0017).
+        $seasonalMatch = $this->seasonalDeadlineResolver?->resolve($order, $reason, $shippedAt);
+        if (null === $seasonalMatch) {
+            return false;
+        }
+
+        return $seasonalMatch->isOpenAt($this->clock?->now() ?? new \DateTimeImmutable(), $graceDays);
+    }
+
+    private function isWithinBaseDeadline(OrderReturnReasonInterface $reason, \DateTimeInterface $shippedAt, int $graceDays): bool
+    {
         if ($graceDays > 0 && $this->returnDeadlineChecker instanceof GraceAwareReturnDeadlineCheckerInterface) {
             return $this->returnDeadlineChecker->isWithinDeadlineWithGrace($reason, $shippedAt, $graceDays);
         }

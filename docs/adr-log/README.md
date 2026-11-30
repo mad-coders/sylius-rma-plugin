@@ -52,3 +52,4 @@ flip the old one's status.
 | [0014](0014-per-order-grace-periods.md) | Per-order return grace periods: order-linked storage and a grace-aware deadline checker | Accepted |
 | [0015](0015-symfony-workflow-state-machine.md) | Return lifecycle via Symfony Workflow behind the Sylius state-machine abstraction (2.0 line) | Accepted |
 | [0016](0016-twig-hooks-presentation.md) | Admin and shop presentation via sylius/twig-hooks and Tabler (2.0 line) | Accepted |
+| [0017](0017-seasonal-return-deadlines.md) | Seasonal return deadlines: rule resources, "most generous wins" and grace stacking (ADR 0015 on the 1.x line) | Accepted |

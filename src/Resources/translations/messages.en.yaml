@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Seasonal return deadlines'
+        new_seasonal_return_deadline: 'New seasonal return deadline'
+        edit_seasonal_return_deadline: 'Edit seasonal return deadline'
         order_return_reasons: 'Order return reasons'
         return_reason_list: 'Order return reasons'
         new_order_return_reason: 'New order return reason'
@@ -126,6 +129,31 @@ madcoders_rma:
             configuration_updated: 'Configuration updated'
 
     admin:
+        seasonal_deadline:
+            menu: 'Seasonal return deadlines'
+            subheader: 'Longer return windows for orders placed in a season'
+            panel_label: 'Seasonal: %name%'
+            grid:
+                placement_window: 'Orders placed'
+                deadline: 'Return deadline'
+                days: '%days% days'
+                until_date: 'until %date%'
+            form:
+                header: 'Seasonal return deadline'
+                description: 'Orders placed in the chosen channels between the two dates get a longer return window on the chosen reasons. A rule never shortens a reason''s own deadline: the most generous deadline applies.'
+                name: 'Name'
+                enabled: 'Enabled'
+                channels: 'Channels'
+                reasons: 'Return reasons'
+                placed_from: 'Orders placed from'
+                placed_to: 'Orders placed to'
+                type: 'Deadline type'
+                days: 'Days since shipment (total)'
+                until_date: 'Return until'
+                type_help: 'Days: total days since the first shipment, like a reason''s deadline. Return until: the last calendar day a return is accepted.'
+            type:
+                days: 'Number of days'
+                until_date: 'Fixed date'
         grace_period:
             header: 'Return grace periods'
             description: 'Give this order extra days to return items for a chosen reason. Other orders keep the standard deadline.'

@@ -44,6 +44,12 @@ class AdminMenuListener
         ;
 
         $newRmaSubmenu
+            ->addChild('return-seasonal-deadlines', ['route' => 'madcoders_rma_admin_seasonal_return_deadline_index'])
+            ->setLabel('madcoders_rma.admin.seasonal_deadline.menu')
+            ->setLabelAttribute('icon', 'tabler:calendar-event')
+        ;
+
+        $newRmaSubmenu
             ->addChild('return-consents', ['route' => 'madcoders_rma_admin_order_return_consent_index'])
             ->setLabel('Return Consents')
             ->setLabelAttribute('icon', 'tabler:briefcase')

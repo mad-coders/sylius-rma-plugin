@@ -254,7 +254,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         gc_divisor?: scalar|Param|null,
  *         gc_probability?: scalar|Param|null,
  *         gc_maxlifetime?: scalar|Param|null,
- *         save_path?: scalar|Param|null, // Defaults to "%kernel.cache_dir%/sessions" if the "handler_id" option is not null.
+ *         save_path?: scalar|Param|null, // Defaults to "%kernel.share_dir%/sessions" if the "handler_id" option is not null.
  *         metadata_update_threshold?: int|Param, // Seconds to wait between 2 session metadata updates. // Default: 0
  *         sid_length?: int|Param, // Deprecated: Setting the "framework.session.sid_length.sid_length" configuration option is deprecated. It will be removed in version 8.0. No alternative is provided as PHP 8.4 has deprecated the related option.
  *         sid_bits_per_character?: int|Param, // Deprecated: Setting the "framework.session.sid_bits_per_character.sid_bits_per_character" configuration option is deprecated. It will be removed in version 8.0. No alternative is provided as PHP 8.4 has deprecated the related option.
@@ -523,7 +523,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *         mock_response_factory?: scalar|Param|null, // The id of the service that should generate mock responses. It should be either an invokable or an iterable.
  *         scoped_clients?: array<string, Param|string|array{ // Default: []
- *             scope?: scalar|Param|null, // The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead.
+ *             scope?: scalar|Param|null, // The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead. The regular expression should end with a "/", for example "https://api\.github\.com/", so that it doesn't match other hosts.
  *             base_uri?: scalar|Param|null, // The URI to resolve relative URLs, following rules in RFC 3985, section 2.
  *             auth_basic?: scalar|Param|null, // An HTTP Basic authentication "username:password".
  *             auth_bearer?: scalar|Param|null, // A token enabling HTTP Bearer authorization.
@@ -680,10 +680,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         message_bus?: scalar|Param|null, // The message bus to use. // Default: "messenger.default_bus"
  *         routing?: array<string, array{ // Default: []
  *             service?: scalar|Param|null,
- *             secret?: scalar|Param|null, // Default: ""
+ *             secret?: scalar|Param|null, // The secret used to verify incoming request signatures. It must be set in production: with an empty value, depending on the parser, requests from any sender are accepted or every request is rejected. // Default: ""
  *         }>,
  *     },
- *     remote-event?: bool|array{ // RemoteEvent configuration
+ *     remote_event?: bool|array{ // RemoteEvent configuration
  *         enabled?: bool|Param, // Default: false
  *     },
  *     json_streamer?: bool|array{ // JSON streamer configuration
@@ -708,6 +708,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: bool|Param|null, // Default: null
  *             date_format?: scalar|Param|null,
  *             remove_used_context_fields?: bool|Param,
+ *             ...<string, mixed>
  *         },
  *         path?: scalar|Param|null, // Default: "%kernel.logs_dir%/%kernel.environment%.log"
  *         file_permission?: scalar|Param|null, // Default: null
@@ -855,7 +856,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         channels?: Param|string|array{
  *             type?: scalar|Param|null,
  *             elements?: list<scalar|Param|null>,
+ *             ...<string, mixed>
  *         },
+ *         ...<string, mixed>
  *     }>,
  * }
  * @psalm-type SecurityConfig = array{
@@ -959,7 +962,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             limiter?: scalar|Param|null, // A service id implementing "Symfony\Component\HttpFoundation\RateLimiter\RequestRateLimiterInterface".
  *             max_attempts?: int|Param, // Default: 5
  *             interval?: scalar|Param|null, // Default: "1 minute"
- *             lock_factory?: scalar|Param|null, // The service ID of the lock factory used by the login rate limiter (or null to disable locking). // Default: null
+ *             lock_factory?: scalar|Param|null, // The service ID of the lock factory used by the login rate limiter ("auto" to use the default one when the Lock component is configured, or null to disable locking). // Default: "auto"
  *             cache_pool?: string|Param, // The cache pool to use for storing the limiter state // Default: "cache.rate_limiter"
  *             storage_service?: string|Param, // The service ID of a custom storage implementation, this precedes any configured "cache_pool" // Default: null
  *         },
@@ -1085,7 +1088,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             token_handler?: Param|string|array{
  *                 id?: scalar|Param|null,
  *                 oidc_user_info?: Param|string|array{
- *                     base_uri?: scalar|Param|null, // Base URI of the userinfo endpoint on the OIDC server, or the OIDC server URI to use the discovery (require "discovery" to be configured).
+ *                     base_uri?: scalar|Param|null, // Base URI of the userinfo endpoint on the OIDC server, or the OIDC server URI to use the discovery (require "discovery" to be configured). The latter must end with a slash when it has a path, as the discovery path is resolved against it as a relative URL.
  *                     discovery?: array{ // Enable the OIDC discovery.
  *                         cache?: array{
  *                             id?: scalar|Param|null, // Cache service id to use to cache the OIDC discovery configuration.
@@ -1154,9 +1157,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             lifetime?: int|Param, // Default: 31536000
  *             path?: scalar|Param|null, // Default: "/"
  *             domain?: scalar|Param|null, // Default: null
- *             secure?: true|false|"auto"|Param, // Default: false
+ *             secure?: true|false|"auto"|Param, // Defaults to the value of "framework.session.cookie_secure", or to "auto".
  *             httponly?: bool|Param, // Default: true
- *             samesite?: null|"lax"|"strict"|"none"|Param, // Default: null
+ *             samesite?: null|"lax"|"strict"|"none"|Param, // Defaults to the value of "framework.session.cookie_samesite", or to "lax".
  *             always_remember_me?: bool|Param, // Default: false
  *             remember_me_parameter?: scalar|Param|null, // Default: "_remember_me"
  *         },
@@ -1182,6 +1185,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         id?: scalar|Param|null,
  *         type?: scalar|Param|null,
  *         value?: mixed,
+ *         ...<string, mixed>
  *     }>,
  *     autoescape_service?: scalar|Param|null, // Default: null
  *     autoescape_service_method?: scalar|Param|null, // Default: null
@@ -1299,6 +1303,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 use_savepoints?: bool|Param, // Use savepoints for nested transactions
  *                 instancename?: scalar|Param|null, // Optional parameter, complete whether to add the INSTANCE_NAME parameter in the connection. It is generally used to connect to an Oracle RAC server to select the name of a particular instance.
  *                 connectstring?: scalar|Param|null, // Complete Easy Connect connection descriptor, see https://docs.oracle.com/database/121/NETAG/naming.htm.When using this option, you will still need to provide the user and password parameters, but the other parameters will no longer be used. Note that when using this parameter, the getHost and getPort methods from Doctrine\DBAL\Connection will no longer function as expected.
+ *                 ...<string, mixed>
  *             }>,
  *             replicas?: array<string, array{ // Default: []
  *                 url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
@@ -1331,8 +1336,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 use_savepoints?: bool|Param, // Use savepoints for nested transactions
  *                 instancename?: scalar|Param|null, // Optional parameter, complete whether to add the INSTANCE_NAME parameter in the connection. It is generally used to connect to an Oracle RAC server to select the name of a particular instance.
  *                 connectstring?: scalar|Param|null, // Complete Easy Connect connection descriptor, see https://docs.oracle.com/database/121/NETAG/naming.htm.When using this option, you will still need to provide the user and password parameters, but the other parameters will no longer be used. Note that when using this parameter, the getHost and getPort methods from Doctrine\DBAL\Connection will no longer function as expected.
+ *                 ...<string, mixed>
  *             }>,
+ *             ...<string, mixed>
  *         }>,
+ *         ...<string, mixed>
  *     },
  *     orm?: array{
  *         default_entity_manager?: scalar|Param|null,
@@ -1371,6 +1379,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                         }>,
  *                     }>,
  *                 }>,
+ *                 ...<string, mixed>
  *             },
  *             connection?: scalar|Param|null,
  *             class_metadata_factory_name?: scalar|Param|null, // Default: "Doctrine\\ORM\\Mapping\\ClassMetadataFactory"
@@ -1432,10 +1441,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 class?: scalar|Param|null,
  *                 enabled?: bool|Param, // Default: false
  *                 parameters?: array<string, mixed>,
+ *                 ...<string, mixed>
  *             }>,
  *             identity_generation_preferences?: array<string, scalar|Param|null>,
  *         }>,
  *         resolve_target_entities?: array<string, scalar|Param|null>,
+ *         ...<string, mixed>
  *     },
  * }
  * @psalm-type SyliusOrderConfig = array{
@@ -2404,107 +2415,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         removals?: array<mixed>,
  *     }>,
  * }
- * @psalm-type KnpGaufretteConfig = array{
- *     adapters?: array<string, array{ // Default: []
- *         in_memory?: array{
- *             files?: array<string, array{ // Default: []
- *                 content?: scalar|Param|null,
- *                 checksum?: scalar|Param|null,
- *                 mtime?: scalar|Param|null,
- *             }>,
- *         },
- *         service?: array{
- *             id?: scalar|Param|null,
- *         },
- *         local?: array{
- *             directory?: scalar|Param|null,
- *             create?: bool|Param, // Default: true
- *         },
- *         safe_local?: array{
- *             directory?: scalar|Param|null,
- *             create?: bool|Param, // Default: true
- *         },
- *         async_aws_s3?: array{
- *             service_id?: scalar|Param|null,
- *             bucket_name?: scalar|Param|null,
- *             detect_content_type?: bool|Param, // Default: false
- *             options?: array{
- *                 directory?: scalar|Param|null, // Default: ""
- *                 create?: bool|Param, // Default: false
- *                 acl?: scalar|Param|null, // Default: "private"
- *             },
- *         },
- *         aws_s3?: array{
- *             service_id?: scalar|Param|null,
- *             bucket_name?: scalar|Param|null,
- *             detect_content_type?: bool|Param, // Default: false
- *             options?: array{
- *                 directory?: scalar|Param|null, // Default: ""
- *                 create?: bool|Param, // Default: false
- *                 acl?: scalar|Param|null, // Default: "private"
- *             },
- *         },
- *         doctrine_dbal?: array{
- *             connection_name?: scalar|Param|null,
- *             table?: scalar|Param|null,
- *             columns?: array{
- *                 key?: scalar|Param|null,
- *                 content?: scalar|Param|null,
- *                 mtime?: scalar|Param|null,
- *                 checksum?: scalar|Param|null,
- *             },
- *         },
- *         azure_blob_storage?: array{
- *             blob_proxy_factory_id?: scalar|Param|null,
- *             container_name?: scalar|Param|null,
- *             create_container?: bool|Param, // Default: false
- *             detect_content_type?: bool|Param, // Default: true
- *             multi_container_mode?: bool|Param, // Default: false
- *         },
- *         google_cloud_storage?: array{
- *             service_id?: scalar|Param|null,
- *             bucket_name?: scalar|Param|null,
- *             detect_content_type?: bool|Param, // Default: true
- *             options?: array{
- *                 directory?: scalar|Param|null, // Default: ""
- *                 acl?: scalar|Param|null, // Default: "private"
- *                 project_id?: scalar|Param|null,
- *                 bucket_location?: scalar|Param|null,
- *                 create?: bool|Param, // Default: false
- *             },
- *         },
- *         gridfs?: array{
- *             mongogridfs_id?: scalar|Param|null,
- *         },
- *         ftp?: array{
- *             directory?: scalar|Param|null,
- *             host?: scalar|Param|null,
- *             port?: scalar|Param|null, // Default: 21
- *             username?: scalar|Param|null, // Default: null
- *             password?: scalar|Param|null, // Default: null
- *             timeout?: scalar|Param|null, // Default: 90
- *             passive?: bool|Param, // Default: false
- *             create?: bool|Param, // Default: false
- *             ssl?: bool|Param, // Default: false
- *             utf8?: bool|Param, // Default: false
- *             mode?: scalar|Param|null, // Default: 1
- *         },
- *         phpseclib_sftp?: array{
- *             phpseclib_sftp_id?: scalar|Param|null,
- *             directory?: scalar|Param|null, // Default: null
- *             create?: bool|Param, // Default: false
- *         },
- *     }>,
- *     filesystems?: array<string, array{ // Default: []
- *         adapter?: scalar|Param|null,
- *         alias?: scalar|Param|null, // Default: null
- *     }>,
- *     stream_wrapper?: array{
- *         protocol?: scalar|Param|null, // Default: "gaufrette"
- *         filesystems?: array<string, scalar|Param|null>,
- *     },
- *     factories?: array<mixed>,
- * }
  * @psalm-type KnpMenuConfig = array{
  *     providers?: array{
  *         builder_alias?: bool|Param, // Default: true
@@ -2512,7 +2422,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     twig?: array{
  *         template?: scalar|Param|null, // Default: "@KnpMenu/menu.html.twig"
  *     },
- *     templating?: bool|Param, // Default: false
+ *     route_voter?: bool|Param, // Default: true
  *     default_renderer?: scalar|Param|null, // Default: "twig"
  * }
  * @psalm-type LiipImagineConfig = array{
@@ -2532,12 +2442,16 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             get_options?: array<string, scalar|Param|null>,
  *             put_options?: array<string, scalar|Param|null>,
  *             proxies?: array<string, scalar|Param|null>,
+ *             ...<string, mixed>
  *         },
  *         flysystem?: array{
  *             filesystem_service?: scalar|Param|null,
  *             cache_prefix?: scalar|Param|null, // Default: ""
  *             root_url?: scalar|Param|null,
  *             visibility?: "public"|"private"|"noPredefinedVisibility"|Param, // Default: "public"
+ *         },
+ *         format_extension?: array{
+ *             resolver?: scalar|Param|null, // Name of the configured resolver to decorate, for example "default".
  *         },
  *     }>,
  *     loaders?: array<string, array{ // Default: []
@@ -2585,7 +2499,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         filter_action?: scalar|Param|null, // Default: "Liip\\ImagineBundle\\Controller\\ImagineController::filterAction"
  *         filter_runtime_action?: scalar|Param|null, // Default: "Liip\\ImagineBundle\\Controller\\ImagineController::filterRuntimeAction"
  *         redirect_response_code?: int|Param, // Default: 302
+ *         debug?: bool|Param|null, // Whether to report images that can not be generated as an error. Defaults to the kernel debug mode. When disabled, the default image is served instead, if one is configured. // Default: null
  *     },
+ *     normalize_filter_set_names?: bool|Param|null, // Whether to replace "-" by "_" in filter set names, as Symfony does for configuration keys. Not setting this option to false is deprecated: the normalization will be removed in 3.0. // Default: null
  *     filter_sets?: array<string, array{ // Default: []
  *         quality?: scalar|Param|null,
  *         jpeg_quality?: scalar|Param|null,
@@ -2615,6 +2531,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         data_loader?: scalar|Param|null, // Default: null
  *         post_processors?: array<string, array<string, mixed>>,
  *     },
+ *     ...<string, mixed>
  * }
  * @psalm-type PayumConfig = array{
  *     security?: array{
@@ -2875,7 +2792,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     inflector?: scalar|Param|null, // Specify an inflector to use. // Default: "api_platform.metadata.inflector"
  *     validator?: array{
  *         serialize_payload_fields?: mixed, // Set to null to serialize all payload fields when a validation error is thrown, or set the fields you want to include explicitly. // Default: []
- *         query_parameter_validation?: bool|Param, // Deprecated: Will be removed in API Platform 5.0. // Default: true
+ *         query_parameter_validation?: bool|Param, // Deprecated: The "query_parameter_validation" configuration is deprecated and will be removed in API Platform 5.0. // Default: true
+ *     },
+ *     jsonapi?: array{
+ *         use_iri_as_id?: bool|Param|null, // Set to false to use entity identifiers instead of IRIs as the "id" field in JSON:API responses. Defaults to true; this default will change to false in API Platform 5.0. // Default: null
+ *         allow_client_generated_id?: bool|Param, // Allow client-generated IDs on JSON:API POST per https://jsonapi.org/format/#crud-creating-client-ids. Off by default to prevent id spoofing on public endpoints. // Default: false
  *     },
  *     eager_loading?: bool|array{
  *         enabled?: bool|Param, // Default: true
@@ -2888,11 +2809,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     enable_json_streamer?: bool|Param, // Enable json streamer. // Default: false
  *     enable_swagger_ui?: bool|Param, // Enable Swagger UI // Default: true
  *     enable_re_doc?: bool|Param, // Enable ReDoc // Default: true
+ *     enable_scalar?: bool|Param, // Enable Scalar API Reference // Default: true
  *     enable_entrypoint?: bool|Param, // Enable the entrypoint // Default: true
  *     enable_docs?: bool|Param, // Enable the docs // Default: true
+ *     enable_head_request_optimization?: bool|Param, // Skip response body construction on HEAD requests so collections are not iterated. Disable to process HEAD identically to GET. // Default: true
  *     enable_profiler?: bool|Param, // Enable the data collector and the WebProfilerBundle integration. // Default: true
  *     enable_phpdoc_parser?: bool|Param, // Enable resource metadata collector using PHPStan PhpDocParser. // Default: true
- *     enable_link_security?: bool|Param, // Enable security for Links (sub resources) // Default: false
+ *     enable_link_security?: bool|Param, // Deprecated: The "enable_link_security" configuration is deprecated, this option is always enabled and will be removed in API Platform 5.0. // Enable security for Links (sub resources). // Default: true
  *     collection?: array{
  *         exists_parameter_name?: scalar|Param|null, // The name of the query parameter to filter on nullable field values. // Default: "exists"
  *         order?: scalar|Param|null, // The default order of results. // Default: "ASC"
@@ -2955,6 +2878,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     swagger?: array{
  *         persist_authorization?: bool|Param, // Persist the SwaggerUI Authorization in the localStorage. // Default: false
+ *         with_credentials?: bool|Param, // Send credentials (cookies, authorization headers) on Swagger UI cross-origin requests (e.g. when running behind Cloudflare Access). // Default: false
  *         versions?: list<scalar|Param|null>,
  *         api_keys?: array<string, array{ // Default: []
  *             name?: scalar|Param|null, // The name of the header or query parameter containing the api key.
@@ -2992,6 +2916,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     elasticsearch?: bool|array{
  *         enabled?: bool|Param, // Default: false
  *         hosts?: list<scalar|Param|null>,
+ *         ssl_ca_bundle?: scalar|Param|null, // Path to the SSL CA bundle file for Elasticsearch SSL verification. // Default: null
+ *         ssl_verification?: bool|Param, // Enable or disable SSL verification for Elasticsearch connections. // Default: true
+ *         client?: "elasticsearch"|"opensearch"|Param, // The search engine client to use: "elasticsearch" or "opensearch". // Default: "elasticsearch"
  *     },
  *     openapi?: array{
  *         contact?: array{
@@ -3010,12 +2937,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             identifier?: scalar|Param|null, // An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. // Default: null
  *         },
  *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
+ *         scalar_extra_configuration?: mixed, // To pass extra configuration to Scalar API Reference, like theme or darkMode. // Default: []
  *         overrideResponses?: bool|Param, // Whether API Platform adds automatic responses to the OpenAPI documentation. // Default: true
  *         error_resource_class?: scalar|Param|null, // The class used to represent errors in the OpenAPI documentation. // Default: null
  *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
  *     },
  *     maker?: bool|array{
  *         enabled?: bool|Param, // Default: false
+ *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
+ *     },
+ *     mcp?: bool|array{
+ *         enabled?: bool|Param, // Default: true
+ *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
  *     },
  *     exception_to_status?: array<string, int|Param>,
  *     formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
@@ -3062,6 +2995,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         denormalization_context?: mixed,
  *         collect_denormalization_errors?: mixed,
  *         hydra_context?: mixed,
+ *         jsonld_context?: mixed,
  *         openapi?: mixed,
  *         validation_context?: mixed,
  *         filters?: mixed,
@@ -3100,10 +3034,36 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         rules?: mixed,
  *         policy?: mixed,
  *         middleware?: mixed,
- *         parameters?: mixed,
+ *         parameters?: array<string, array{ // Default: []
+ *             class?: scalar|Param|null, // The parameter class for a named global parameter entry.
+ *             key?: mixed,
+ *             schema?: mixed,
+ *             open_api?: mixed,
+ *             provider?: mixed,
+ *             filter?: mixed,
+ *             property?: mixed,
+ *             description?: mixed,
+ *             properties?: mixed,
+ *             required?: mixed,
+ *             priority?: mixed,
+ *             hydra?: mixed,
+ *             constraints?: mixed,
+ *             security?: mixed,
+ *             security_message?: mixed,
+ *             extra_properties?: mixed,
+ *             filter_context?: mixed,
+ *             native_type?: mixed,
+ *             cast_to_array?: mixed,
+ *             cast_to_native_type?: mixed,
+ *             cast_fn?: mixed,
+ *             default?: mixed,
+ *             filter_class?: mixed,
+ *             ...<string, mixed>
+ *         }>,
  *         strict_query_parameter_validation?: mixed,
  *         hide_hydra_operation?: mixed,
  *         json_stream?: mixed,
+ *         throw_on_not_found?: mixed,
  *         extra_properties?: mixed,
  *         map?: mixed,
  *         mcp?: mixed,
@@ -3121,17 +3081,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         item_uri_template?: mixed,
  *         ...<string, mixed>
  *     },
+ *     ...<string, mixed>
  * }
  * @psalm-type SyliusApiConfig = array{
  *     enabled?: bool|Param, // Default: false
  *     order_states_to_filter_out?: list<scalar|Param|null>,
  *     operations_to_remove?: list<scalar|Param|null>,
  *     default_image_filter?: mixed, // Default: "sylius_original"
+ *     shop_payment_request?: array{
+ *         allowed_actions?: list<scalar|Param|null>,
+ *     },
+ *     eager_loading?: array{
+ *         force_eager?: bool|Param, // Value of the "forceEager" option applied to Sylius API read operations that do not define it explicitly. Set it to false to stop fetch-joining every serialized relation on Sylius read operations. Resources not provided by Sylius keep the "api_platform.eager_loading.force_eager" setting. // Default: true
+ *     },
  *     filter_eager_loading_extension?: array{
  *         restricted_resources?: array<string, array{ // Default: []
  *             operations?: array<string, bool|array{ // Default: []
  *                 enabled?: bool|Param, // Default: true
  *             }>,
+ *         }>,
+ *     },
+ *     jwt?: array{
+ *         firewall_expectations?: array<string, array{ // Default: {"api_admin":{"audience":"sylius-api-admin","principal":"Sylius\\Component\\Core\\Model\\AdminUserInterface"},"api_shop":{"audience":"sylius-api-shop","principal":"Sylius\\Component\\Core\\Model\\ShopUserInterface"}}
+ *             audience?: scalar|Param|null,
+ *             principal?: scalar|Param|null,
  *         }>,
  *     },
  * }
@@ -3225,10 +3198,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type BabdevPagerfantaConfig = array{
  *     default_view?: scalar|Param|null, // Default: "default"
+ *     default_sequential_view?: scalar|Param|null, // The view to render pagers which the default view cannot render (i.e. cursor pagers with a numbered view), defaults to the "<default_view>_sequential" view when one exists // Default: null
  *     default_twig_template?: scalar|Param|null, // Default: "@BabDevPagerfanta/default.html.twig"
  *     exceptions_strategy?: array{
  *         out_of_range_page?: "to_http_not_found"|"custom"|Param, // Default: "to_http_not_found"
  *         not_valid_current_page?: "to_http_not_found"|"custom"|Param, // Default: "to_http_not_found"
+ *         invalid_cursor?: "to_http_bad_request"|"custom"|Param, // Default: "to_http_bad_request"
  *     },
  * }
  * @psalm-type WebpackEncoreConfig = array{
@@ -3273,7 +3248,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             timeout?: int|Param, // Connection timeout in seconds // Default: 90
  *             ignore_passive_address?: scalar|Param|null, // Ignore passive address // Default: null
  *             utf8?: bool|Param, // Enable UTF8 mode // Default: false
- *             transfer_mode?: scalar|Param|null, // Transfer mode (FTP_ASCII or FTP_BINARY constante on ftp extension) // Default: null
+ *             transfer_mode?: scalar|Param|null, // Transfer mode (FTP_ASCII or FTP_BINARY constant on ftp extension) // Default: null
  *             system_type?: null|"windows"|"unix"|Param, // FTP system type // Default: null
  *             timestamps_on_unix_listings_enabled?: bool|Param, // Enable timestamps on Unix listings // Default: false
  *             recurse_manually?: bool|Param, // Recurse directories manually // Default: true
@@ -3368,8 +3343,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         disable_asserts?: bool|Param, // Deprecated: The "disable_asserts" option is deprecated and will be removed in 4.0. // Default: false
  *         public_url?: list<scalar|Param|null>,
  *         path_normalizer?: scalar|Param|null, // Path normalizer service name (should implement League\Flysystem\PathNormalizer) // Default: null
- *         public_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities and public_url option, a public URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\PublicUrlGenerator) // Default: null
- *         temporary_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities, a temporary URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\TemporaryUrlGenerator) // Default: null
+ *         public_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities and public_url option, a public URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\PublicUrlGenerator) // Default: null
+ *         temporary_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities, a temporary URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\TemporaryUrlGenerator) // Default: null
  *         read_only?: bool|Param, // Converts a file system to read-only // Default: false
  *     }>,
  * }
@@ -3391,6 +3366,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         props?: array<string, mixed>,
  *         configuration?: array<string, mixed>,
  *         priority?: int|Param, // Default: null
+ *         ...<string, mixed>
  *     }>>,
  * }
  * @psalm-type UxIconsConfig = array{
@@ -3545,7 +3521,139 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 repository?: scalar|Param|null,
  *             },
  *         },
+ *         order_return_reason_grace_period?: array{
+ *             options?: mixed,
+ *             classes?: array{
+ *                 model?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\OrderReturnReasonGracePeriod"
+ *                 interface?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\OrderReturnReasonGracePeriodInterface"
+ *                 controller?: scalar|Param|null, // Default: "Sylius\\Bundle\\ResourceBundle\\Controller\\ResourceController"
+ *                 factory?: scalar|Param|null, // Default: "Sylius\\Component\\Resource\\Factory\\Factory"
+ *                 repository?: scalar|Param|null,
+ *             },
+ *         },
+ *         order_return_reason_grace_period_log?: array{
+ *             options?: mixed,
+ *             classes?: array{
+ *                 model?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\OrderReturnReasonGracePeriodLog"
+ *                 interface?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\OrderReturnReasonGracePeriodLogInterface"
+ *                 controller?: scalar|Param|null, // Default: "Sylius\\Bundle\\ResourceBundle\\Controller\\ResourceController"
+ *                 factory?: scalar|Param|null, // Default: "Sylius\\Component\\Resource\\Factory\\Factory"
+ *                 repository?: scalar|Param|null,
+ *             },
+ *         },
+ *         seasonal_return_deadline?: array{
+ *             options?: mixed,
+ *             classes?: array{
+ *                 model?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\SeasonalReturnDeadline"
+ *                 interface?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Entity\\SeasonalReturnDeadlineInterface"
+ *                 controller?: scalar|Param|null, // Default: "Sylius\\Bundle\\ResourceBundle\\Controller\\ResourceController"
+ *                 factory?: scalar|Param|null, // Default: "Sylius\\Component\\Resource\\Factory\\Factory"
+ *                 repository?: scalar|Param|null,
+ *                 form?: scalar|Param|null, // Default: "Madcoders\\SyliusRmaPlugin\\Form\\Type\\SeasonalReturnDeadlineType"
+ *             },
+ *         },
  *     },
+ * }
+ * @psalm-type KnpGaufretteConfig = array{
+ *     adapters?: array<string, array{ // Default: []
+ *         in_memory?: array{
+ *             files?: array<string, array{ // Default: []
+ *                 content?: scalar|Param|null,
+ *                 checksum?: scalar|Param|null,
+ *                 mtime?: scalar|Param|null,
+ *             }>,
+ *         },
+ *         service?: array{
+ *             id?: scalar|Param|null,
+ *         },
+ *         local?: array{
+ *             directory?: scalar|Param|null,
+ *             create?: bool|Param, // Default: true
+ *         },
+ *         safe_local?: array{
+ *             directory?: scalar|Param|null,
+ *             create?: bool|Param, // Default: true
+ *         },
+ *         async_aws_s3?: array{
+ *             service_id?: scalar|Param|null,
+ *             bucket_name?: scalar|Param|null,
+ *             detect_content_type?: bool|Param, // Default: false
+ *             options?: array{
+ *                 directory?: scalar|Param|null, // Default: ""
+ *                 create?: bool|Param, // Default: false
+ *                 acl?: scalar|Param|null, // Default: "private"
+ *             },
+ *         },
+ *         aws_s3?: array{
+ *             service_id?: scalar|Param|null,
+ *             bucket_name?: scalar|Param|null,
+ *             detect_content_type?: bool|Param, // Default: false
+ *             options?: array{
+ *                 directory?: scalar|Param|null, // Default: ""
+ *                 create?: bool|Param, // Default: false
+ *                 acl?: scalar|Param|null, // Default: "private"
+ *             },
+ *         },
+ *         doctrine_dbal?: array{
+ *             connection_name?: scalar|Param|null,
+ *             table?: scalar|Param|null,
+ *             columns?: array{
+ *                 key?: scalar|Param|null,
+ *                 content?: scalar|Param|null,
+ *                 mtime?: scalar|Param|null,
+ *                 checksum?: scalar|Param|null,
+ *             },
+ *         },
+ *         azure_blob_storage?: array{
+ *             blob_proxy_factory_id?: scalar|Param|null,
+ *             container_name?: scalar|Param|null,
+ *             create_container?: bool|Param, // Default: false
+ *             detect_content_type?: bool|Param, // Default: true
+ *             multi_container_mode?: bool|Param, // Default: false
+ *         },
+ *         google_cloud_storage?: array{
+ *             service_id?: scalar|Param|null,
+ *             bucket_name?: scalar|Param|null,
+ *             detect_content_type?: bool|Param, // Default: true
+ *             options?: array{
+ *                 directory?: scalar|Param|null, // Default: ""
+ *                 acl?: scalar|Param|null, // Default: "private"
+ *                 project_id?: scalar|Param|null,
+ *                 bucket_location?: scalar|Param|null,
+ *                 create?: bool|Param, // Default: false
+ *             },
+ *         },
+ *         gridfs?: array{
+ *             mongogridfs_id?: scalar|Param|null,
+ *         },
+ *         ftp?: array{
+ *             directory?: scalar|Param|null,
+ *             host?: scalar|Param|null,
+ *             port?: scalar|Param|null, // Default: 21
+ *             username?: scalar|Param|null, // Default: null
+ *             password?: scalar|Param|null, // Default: null
+ *             timeout?: scalar|Param|null, // Default: 90
+ *             passive?: bool|Param, // Default: false
+ *             create?: bool|Param, // Default: false
+ *             ssl?: bool|Param, // Default: false
+ *             utf8?: bool|Param, // Default: false
+ *             mode?: scalar|Param|null, // Default: 1
+ *         },
+ *         phpseclib_sftp?: array{
+ *             phpseclib_sftp_id?: scalar|Param|null,
+ *             directory?: scalar|Param|null, // Default: null
+ *             create?: bool|Param, // Default: false
+ *         },
+ *     }>,
+ *     filesystems?: array<string, array{ // Default: []
+ *         adapter?: scalar|Param|null,
+ *         alias?: scalar|Param|null, // Default: null
+ *     }>,
+ *     stream_wrapper?: array{
+ *         protocol?: scalar|Param|null, // Default: "gaufrette"
+ *         filesystems?: array<string, scalar|Param|null>,
+ *     },
+ *     factories?: array<mixed>,
  * }
  * @psalm-type WhiteOctoberPagerfantaConfig = array{ // Deprecated: The "white_october_pagerfanta" configuration node is deprecated, migrate your configuration to the "babdev_pagerfanta" configuration node.
  *     exceptions_strategy?: array{
@@ -3585,7 +3693,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     sylius_core?: SyliusCoreConfig,
  *     sylius_resource?: SyliusResourceConfig,
  *     sylius_grid?: SyliusGridConfig,
- *     knp_gaufrette?: KnpGaufretteConfig,
  *     knp_menu?: KnpMenuConfig,
  *     liip_imagine?: LiipImagineConfig,
  *     payum?: PayumConfig,
@@ -3613,6 +3720,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     stimulus?: StimulusConfig,
  *     sylius_state_machine_abstraction?: SyliusStateMachineAbstractionConfig,
  *     madcoders_sylius_rma?: MadcodersSyliusRmaConfig,
+ *     knp_gaufrette?: KnpGaufretteConfig,
  *     white_october_pagerfanta?: WhiteOctoberPagerfantaConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
@@ -3645,7 +3753,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sylius_core?: SyliusCoreConfig,
  *         sylius_resource?: SyliusResourceConfig,
  *         sylius_grid?: SyliusGridConfig,
- *         knp_gaufrette?: KnpGaufretteConfig,
  *         knp_menu?: KnpMenuConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         payum?: PayumConfig,
@@ -3673,6 +3780,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stimulus?: StimulusConfig,
  *         sylius_state_machine_abstraction?: SyliusStateMachineAbstractionConfig,
  *         madcoders_sylius_rma?: MadcodersSyliusRmaConfig,
+ *         knp_gaufrette?: KnpGaufretteConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -3705,7 +3813,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sylius_core?: SyliusCoreConfig,
  *         sylius_resource?: SyliusResourceConfig,
  *         sylius_grid?: SyliusGridConfig,
- *         knp_gaufrette?: KnpGaufretteConfig,
  *         knp_menu?: KnpMenuConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         payum?: PayumConfig,
@@ -3733,6 +3840,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stimulus?: StimulusConfig,
  *         sylius_state_machine_abstraction?: SyliusStateMachineAbstractionConfig,
  *         madcoders_sylius_rma?: MadcodersSyliusRmaConfig,
+ *         knp_gaufrette?: KnpGaufretteConfig,
  *     },
  *     "when@test_cached"?: array{
  *         imports?: ImportsConfig,
@@ -3765,7 +3873,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sylius_core?: SyliusCoreConfig,
  *         sylius_resource?: SyliusResourceConfig,
  *         sylius_grid?: SyliusGridConfig,
- *         knp_gaufrette?: KnpGaufretteConfig,
  *         knp_menu?: KnpMenuConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         payum?: PayumConfig,
@@ -3793,6 +3900,67 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stimulus?: StimulusConfig,
  *         sylius_state_machine_abstraction?: SyliusStateMachineAbstractionConfig,
  *         madcoders_sylius_rma?: MadcodersSyliusRmaConfig,
+ *         knp_gaufrette?: KnpGaufretteConfig,
+ *     },
+ *     "when@test_pdf"?: array{
+ *         imports?: ImportsConfig,
+ *         parameters?: ParametersConfig,
+ *         services?: ServicesConfig,
+ *         framework?: FrameworkConfig,
+ *         monolog?: MonologConfig,
+ *         security?: SecurityConfig,
+ *         twig?: TwigConfig,
+ *         doctrine?: DoctrineConfig,
+ *         sylius_order?: SyliusOrderConfig,
+ *         sylius_money?: SyliusMoneyConfig,
+ *         sylius_currency?: SyliusCurrencyConfig,
+ *         sylius_locale?: SyliusLocaleConfig,
+ *         sylius_product?: SyliusProductConfig,
+ *         sylius_channel?: SyliusChannelConfig,
+ *         sylius_attribute?: SyliusAttributeConfig,
+ *         sylius_taxation?: SyliusTaxationConfig,
+ *         sylius_shipping?: SyliusShippingConfig,
+ *         sylius_payment?: SyliusPaymentConfig,
+ *         sylius_mailer?: SyliusMailerConfig,
+ *         sylius_promotion?: SyliusPromotionConfig,
+ *         sylius_addressing?: SyliusAddressingConfig,
+ *         sylius_inventory?: SyliusInventoryConfig,
+ *         sylius_taxonomy?: SyliusTaxonomyConfig,
+ *         sylius_user?: SyliusUserConfig,
+ *         sylius_customer?: SyliusCustomerConfig,
+ *         sylius_ui?: SyliusUiConfig,
+ *         sylius_review?: SyliusReviewConfig,
+ *         sylius_core?: SyliusCoreConfig,
+ *         sylius_resource?: SyliusResourceConfig,
+ *         sylius_grid?: SyliusGridConfig,
+ *         knp_menu?: KnpMenuConfig,
+ *         liip_imagine?: LiipImagineConfig,
+ *         payum?: PayumConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         doctrine_migrations?: DoctrineMigrationsConfig,
+ *         sylius_fixtures?: SyliusFixturesConfig,
+ *         sylius_payum?: SyliusPayumConfig,
+ *         sylius_theme?: SyliusThemeConfig,
+ *         sylius_admin?: SyliusAdminConfig,
+ *         sylius_shop?: SyliusShopConfig,
+ *         debug?: DebugConfig,
+ *         web_profiler?: WebProfilerConfig,
+ *         api_platform?: ApiPlatformConfig,
+ *         sylius_api?: SyliusApiConfig,
+ *         lexik_jwt_authentication?: LexikJwtAuthenticationConfig,
+ *         sylius_labs_doctrine_migrations_extra?: SyliusLabsDoctrineMigrationsExtraConfig,
+ *         babdev_pagerfanta?: BabdevPagerfantaConfig,
+ *         webpack_encore?: WebpackEncoreConfig,
+ *         flysystem?: FlysystemConfig,
+ *         sylius_twig_extra?: SyliusTwigExtraConfig,
+ *         sylius_twig_hooks?: SyliusTwigHooksConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         live_component?: LiveComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         sylius_state_machine_abstraction?: SyliusStateMachineAbstractionConfig,
+ *         madcoders_sylius_rma?: MadcodersSyliusRmaConfig,
+ *         knp_gaufrette?: KnpGaufretteConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
@@ -3879,6 +4047,7 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  *     "when@dev"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test_cached"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
+ *     "when@test_pdf"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     ...<string, RouteConfig|ImportConfig|AliasConfig>
  * }
  */

@@ -38,6 +38,20 @@ madcoders_rma_admin_order_return_reason:
             icon: 'tabler:edit'
   type: sylius.resource
 
+madcoders_rma_admin_seasonal_return_deadline:
+  resource: |
+    alias: madcoders_rma.seasonal_return_deadline
+    section: admin
+    templates: "@SyliusAdmin\\shared\\crud"
+    redirect: update
+    grid: madcoders_rma_admin_seasonal_return_deadline
+    vars:
+        all:
+            subheader: madcoders_rma.admin.seasonal_deadline.subheader
+        index:
+            icon: 'tabler:calendar-event'
+  type: sylius.resource
+
 madcoders_rma_admin_order_return_consent:
   resource: |
     alias: madcoders_rma.order_return_consent

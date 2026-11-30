@@ -18,6 +18,7 @@ namespace Madcoders\SyliusRmaPlugin\Services\GracePeriod;
 
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
+use Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadlineInterface;
 
 /**
  * One reason as shown in the admin order grace period panel.
@@ -32,6 +33,8 @@ final readonly class GracePeriodOverviewRow
         // false for a reason that is disabled or has no deadline: listed only so its existing
         // grace period can be revoked, never offered for a new grant (#92)
         public bool $grantable = true,
+        /** The seasonal rule (#99) that sets the last return day, when it beats the base deadline. */
+        public ?SeasonalReturnDeadlineInterface $seasonalRule = null,
     ) {
     }
 

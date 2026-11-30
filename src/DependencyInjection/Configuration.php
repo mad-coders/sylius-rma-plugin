@@ -41,8 +41,11 @@ use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonTranslation;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonTranslationInterface;
 use Madcoders\SyliusRmaPlugin\Entity\RmaConfiguration;
 use Madcoders\SyliusRmaPlugin\Entity\RmaConfigurationInterface;
+use Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadline;
+use Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadlineInterface;
 use Madcoders\SyliusRmaPlugin\Form\Type\OrderReturnConsentFormType;
 use Madcoders\SyliusRmaPlugin\Form\Type\ReturnReasonFormType;
+use Madcoders\SyliusRmaPlugin\Form\Type\SeasonalReturnDeadlineType;
 use Madcoders\SyliusRmaPlugin\Repository\OrderReturnRepository;
 use Sylius\Bundle\ResourceBundle\Controller\ResourceController;
 use Sylius\Component\Resource\Factory\Factory;
@@ -276,6 +279,24 @@ final class Configuration implements ConfigurationInterface
                                         ->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty()->end()
                                         ->scalarNode('factory')->defaultValue(Factory::class)->cannotBeEmpty()->end()
                                         ->scalarNode('repository')->cannotBeEmpty()->end()
+                                    ->end()
+                                ->end()
+                            ->end()
+                        ->end()
+
+                        ->arrayNode('seasonal_return_deadline')
+                            ->addDefaultsIfNotSet()
+                                ->children()
+                                ->variableNode('options')->end()
+                                ->arrayNode('classes')
+                                    ->addDefaultsIfNotSet()
+                                    ->children()
+                                        ->scalarNode('model')->defaultValue(SeasonalReturnDeadline::class)->cannotBeEmpty()->end()
+                                        ->scalarNode('interface')->defaultValue(SeasonalReturnDeadlineInterface::class)->cannotBeEmpty()->end()
+                                        ->scalarNode('controller')->defaultValue(ResourceController::class)->cannotBeEmpty()->end()
+                                        ->scalarNode('factory')->defaultValue(Factory::class)->cannotBeEmpty()->end()
+                                        ->scalarNode('repository')->cannotBeEmpty()->end()
+                                        ->scalarNode('form')->defaultValue(SeasonalReturnDeadlineType::class)->cannotBeEmpty()->end()
                                     ->end()
                                 ->end()
                             ->end()
