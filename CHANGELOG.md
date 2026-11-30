@@ -9,6 +9,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+## [2.0.0-rc.1] - 2026-11-29
+
+First release candidate of the Sylius 2 line: the plugin runs on Sylius 2.2 (PHP 8.2+) and
+Sylius 2.3 (PHP 8.3+), on Symfony 7.3+. It contains every 1.x fix and feature up to 1.3.1 and
+1.4.0-rc.1, including the per-order return reason grace periods. Sylius 1.12 and 1.13 stay on
+the 1.x line. Read the new "UPGRADE FROM 1.x TO 2.0" section in UPGRADE.md before upgrading.
+
+Migrations: the 2.0 line has the same plugin migrations, with the same versions, as 1.4.0-rc.1.
+Coming from an older 1.x release, `doctrine:migrations:migrate` also runs
+`Version20260914000000` (return consent slug nullable, from 1.3.1) and/or
+`Version20261007000000` (grace period tables, from 1.4.0-rc.1).
+
 ### Changed
 
 - **Symfony 7.3+ is required**: the plugin's Twig extensions are registered through the
@@ -25,7 +37,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   ADRs 0013 (Gotenberg) and 0014 (grace periods)
   ([#82](https://github.com/mad-coders/sylius-rma-plugin/issues/82)).
 - **Sylius 2 line begins (2.0 branch)**: the plugin now targets `sylius/sylius ^2.2`
-  (Symfony ^6.4 || ^7.x, PHP ^8.2). The migration is tracked in
+  (Symfony 7.3+, PHP ^8.2). The migration is tracked in
   [docs/upgrade-sylius-2/ROADMAP.md](docs/upgrade-sylius-2/ROADMAP.md); phases 1-8 are done,
   so the branch installs and the full CI pipeline (static analysis, PHPUnit, fixtures, Behat)
   runs ungated. Sylius 1.12 and 1.13 support continues on the 1.x branches.
@@ -600,7 +612,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...HEAD
+[2.0.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...2.0.0-rc.1
 [1.4.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...1.4.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.2.0...1.3.0

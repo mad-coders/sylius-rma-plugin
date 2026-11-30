@@ -391,7 +391,7 @@ fixtures/behat setup must seed both to exercise the PDF path.
 - [x] CHANGELOG.md: `2.0.0-rc.1` entry (keep-a-changelog) - release PR #89.
 - [x] Verify the forward-merge checklist above is complete: `1.3` through 1.3.1 (PR #83) and
       `1.4` through 1.4.0-rc.1 (PR #90) are merged into `2.0`.
-- [ ] Tag `v2.0.0-rc.1` from `2.0`.
+- [ ] Tag `2.0.0-rc.1` from `2.0` (unprefixed, like every existing tag), via the release PR #89.
 
 Definition of done: all four CI jobs green on `2.0` with no gating; docs merged;
 rc tag published.
