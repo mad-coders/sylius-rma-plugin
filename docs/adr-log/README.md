@@ -39,9 +39,9 @@ flip the old one's status.
 | [0001](0001-sylius-plugin-resource-model.md) | Build as a Sylius plugin using the resource model | Accepted |
 | [0002](0002-doctrine-xml-mapped-superclasses.md) | Doctrine mapping via XML mapped-superclasses | Accepted |
 | [0003](0003-xml-service-wiring.md) | Service wiring in XML, modular by concern | Accepted |
-| [0004](0004-return-lifecycle-state-machine.md) | Return lifecycle via winzou state machine | Accepted |
+| [0004](0004-return-lifecycle-state-machine.md) | Return lifecycle via winzou state machine | Superseded by [0015](0015-symfony-workflow-state-machine.md) on the 2.0 line |
 | [0005](0005-guest-auth-code-and-voter-authorization.md) | Guest auth-code flow + voter-based authorization | Accepted |
-| [0006](0006-presentation-conventions.md) | Presentation conventions (YAML routing/grids, form idioms, translation keys) | Accepted |
+| [0006](0006-presentation-conventions.md) | Presentation conventions (YAML routing/grids, form idioms, translation keys) | Accepted; template-event parts superseded by [0016](0016-twig-hooks-presentation.md) on the 2.0 line |
 | [0007](0007-pdf-and-schema-migrations.md) | PDFs via knp_snappy; schema via Doctrine migrations | Superseded by [0013](0013-gotenberg-pdf-generation.md) |
 | [0008](0008-quality-tooling.md) | Quality tooling: PHPStan + ECS + PHPUnit + Behat via Make | Accepted |
 | [0009](0009-conventional-commits.md) | Adopt Conventional Commits | Accepted |
@@ -49,3 +49,6 @@ flip the old one's status.
 | [0011](0011-return-form-pdf-feature-flag.md) | Return-form PDF generation is opt-in (feature flag, default off) | Accepted |
 | [0012](0012-rector-and-php82-modernization.md) | Rector for PHP 8.2 modernization and a baseline-free PHPStan target | Accepted |
 | [0013](0013-gotenberg-pdf-generation.md) | Return-form PDF rendering moves from wkhtmltopdf to Gotenberg | Accepted |
+| [0014](0014-per-order-grace-periods.md) | Per-order return grace periods: order-linked storage and a grace-aware deadline checker | Accepted |
+| [0015](0015-symfony-workflow-state-machine.md) | Return lifecycle via Symfony Workflow behind the Sylius state-machine abstraction (2.0 line) | Accepted |
+| [0016](0016-twig-hooks-presentation.md) | Admin and shop presentation via sylius/twig-hooks and Tabler (2.0 line) | Accepted |

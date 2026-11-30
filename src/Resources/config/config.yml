@@ -44,7 +44,7 @@ sylius_mailer:
 # order return state machine
 #
 # Migrated from winzou/state-machine to symfony/workflow behind the Sylius state-machine
-# abstraction (docs/upgrade-sylius-2/ROADMAP.md phase 4, ADR 0013). The callbacks that winzou ran
+# abstraction (docs/upgrade-sylius-2/ROADMAP.md phase 4, ADR 0015). The callbacks that winzou ran
 # on transitions (changelog updates and withdrawal notifiers) are re-wired as Symfony Workflow
 # `completed` event listeners in Workflow\OrderReturnWorkflowSubscriber. The graph name, places
 # and transitions are unchanged from the winzou definition so OrderReturnInterface::GRAPH and the
