@@ -40,6 +40,22 @@ madcoders_rma_admin_order_return_reason:
             icon: 'edit outline'
   type: sylius.resource
 
+madcoders_rma_admin_seasonal_return_deadline:
+  resource: |
+    alias: madcoders_rma.seasonal_return_deadline
+    section: admin
+    templates: "@SyliusAdmin\\Crud"
+    redirect: update
+    grid: madcoders_rma_admin_seasonal_return_deadline
+    vars:
+        all:
+            subheader: madcoders_rma.admin.seasonal_deadline.subheader
+            templates:
+                form: "@MadcodersSyliusRmaPlugin/Admin/SeasonalDeadline/_form.html.twig"
+        index:
+            icon: 'calendar alternate outline'
+  type: sylius.resource
+
 madcoders_rma_admin_order_return_consent:
   resource: |
     alias: madcoders_rma.order_return_consent

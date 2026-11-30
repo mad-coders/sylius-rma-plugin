@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Termini di reso stagionali'
+        new_seasonal_return_deadline: 'Nuovo termine di reso stagionale'
+        edit_seasonal_return_deadline: 'Modifica termine di reso stagionale'
         order_return_reasons: 'Motivi di reso'
         return_reason_list: 'Motivi di reso'
         new_order_return_reason: 'Nuovo motivo di reso'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Stampa e firma il modulo generato. Il modulo deve essere allegato al pacco di reso'
             configuration_updated: 'Configurazione aggiornata'
     admin:
+        seasonal_deadline:
+            menu: 'Termini di reso stagionali'
+            subheader: 'Termini di reso più lunghi per gli ordini effettuati in una stagione'
+            panel_label: 'Stagionale: %name%'
+            grid:
+                placement_window: 'Ordini effettuati'
+                deadline: 'Termine di reso'
+                days: '%days% giorni'
+                until_date: 'fino al %date%'
+            form:
+                header: 'Termine di reso stagionale'
+                description: 'Gli ordini effettuati nei canali scelti tra le due date ottengono un termine di reso più lungo per i motivi scelti. Una regola non accorcia mai il termine di un motivo: si applica il termine più favorevole.'
+                name: 'Nome'
+                enabled: 'Abilitato'
+                channels: 'Canali'
+                reasons: 'Motivi di reso'
+                placed_from: 'Ordini effettuati dal'
+                placed_to: 'Ordini effettuati fino al'
+                type: 'Tipo di termine'
+                days: 'Giorni dalla spedizione (totale)'
+                until_date: 'Reso fino al'
+                type_help: 'Giorni: numero totale di giorni dalla prima spedizione, come il termine di un motivo. Reso fino al: l''ultimo giorno di calendario in cui un reso viene accettato.'
+            type:
+                days: 'Numero di giorni'
+                until_date: 'Data fissa'
         grace_period:
             header: 'Proroghe per il reso'
             description: 'Concedi a questo ordine giorni aggiuntivi per il reso per un motivo scelto. Gli altri ordini mantengono il termine standard.'

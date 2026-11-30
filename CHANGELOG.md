@@ -9,6 +9,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+### Added
+
+- **Seasonal return deadlines** ([#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)):
+  an admin can define rules under **Return Manager > Seasonal return deadlines** so that orders
+  placed between two dates, in chosen channels, get a longer return window on chosen reasons,
+  either as a total number of days since the first shipment (1-365) or as a fixed "return until"
+  date. A rule never shortens a reason's deadline: the most generous deadline applies, and a
+  per-order grace period extends it further. The admin order panel shows the resulting last return
+  day and names the rule that set it. Rules can be loaded with the new
+  `madcoders_rma_seasonal_return_deadline` fixture. **Run the new migration**
+  (`Version20261130000000`): it creates `madcoders_rma_seasonal_return_deadline` and its channel and
+  reason join tables. See [ADR 0015](docs/adr-log/0015-seasonal-return-deadlines.md).
+
 ## [1.4.0-rc.2] - 2026-11-30
 
 Second release candidate for the 1.4 line: one shop fix backported from 1.3. No migration, no

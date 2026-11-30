@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Sæsonbestemte returfrister'
+        new_seasonal_return_deadline: 'Ny sæsonbestemt returfrist'
+        edit_seasonal_return_deadline: 'Rediger sæsonbestemt returfrist'
         order_return_reasons: Returårsager
         return_reason_list: Returårsager
         new_order_return_reason: 'Ny returårsag'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Udskriv og underskriv den genererede formular. Formularen skal vedlægges returpakken'
             configuration_updated: 'Konfigurationen er opdateret'
     admin:
+        seasonal_deadline:
+            menu: 'Sæsonbestemte returfrister'
+            subheader: 'Længere returfrister for ordrer afgivet i en sæson'
+            panel_label: 'Sæson: %name%'
+            grid:
+                placement_window: 'Ordrer afgivet'
+                deadline: 'Returfrist'
+                days: '%days% dage'
+                until_date: 'til og med %date%'
+            form:
+                header: 'Sæsonbestemt returfrist'
+                description: 'Ordrer afgivet i de valgte kanaler mellem de to datoer får en længere returfrist for de valgte årsager. En regel forkorter aldrig en årsags egen frist: den mest generøse frist gælder.'
+                name: 'Navn'
+                enabled: 'Aktiveret'
+                channels: 'Kanaler'
+                reasons: 'Returårsager'
+                placed_from: 'Ordrer afgivet fra'
+                placed_to: 'Ordrer afgivet til'
+                type: 'Fristtype'
+                days: 'Dage siden afsendelse (i alt)'
+                until_date: 'Retur til og med'
+                type_help: 'Dage: samlet antal dage siden første afsendelse, som en årsags frist. Retur til og med: den sidste kalenderdag, hvor en retur modtages.'
+            type:
+                days: 'Antal dage'
+                until_date: 'Fast dato'
         grace_period:
             header: 'Forlænget returfrist'
             description: 'Giv denne ordre ekstra dage til returnering for en valgt årsag. Andre ordrer beholder standardfristen.'

@@ -42,6 +42,23 @@ class ShowPage extends SymfonyPage implements ShowPageInterface
         return trim($this->getElement('grace_period_extra_days', ['%reasonCode%' => $reasonCode])->getText());
     }
 
+    public function getLastReturnDay(string $reasonCode): string
+    {
+        $cell = $this->getElement('grace_period_last_return_day', ['%reasonCode%' => $reasonCode]);
+        $date = preg_match('/\d{4}-\d{2}-\d{2}/', $cell->getText(), $matches);
+
+        return 1 === $date ? $matches[0] : trim($cell->getText());
+    }
+
+    public function getSeasonalRuleLabel(string $reasonCode): ?string
+    {
+        if (!$this->hasElement('grace_period_seasonal_rule', ['%reasonCode%' => $reasonCode])) {
+            return null;
+        }
+
+        return trim($this->getElement('grace_period_seasonal_rule', ['%reasonCode%' => $reasonCode])->getText());
+    }
+
     public function getHistoryEntries(): array
     {
         $entries = [];
@@ -61,6 +78,8 @@ class ShowPage extends SymfonyPage implements ShowPageInterface
     {
         return array_merge(parent::getDefinedElements(), [
             'grace_period_extra_days' => '[data-test-grace-period-extra-days="%reasonCode%"]',
+            'grace_period_last_return_day' => '[data-test-grace-period-last-return-day="%reasonCode%"]',
+            'grace_period_seasonal_rule' => '[data-test-grace-period-seasonal-rule="%reasonCode%"]',
             'grace_period_history' => '[data-test-grace-period-history]',
             'grace_period_revoke' => '[data-test-grace-period-revoke="%reasonCode%"]',
             'grace_period_save' => '[data-test-grace-period-save]',

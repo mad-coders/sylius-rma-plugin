@@ -22,4 +22,5 @@ imports:
     - suites/ui/admin/rma/managing_withdrawal_resolution.yml
     - suites/ui/admin/rma/managing_return_notes.yml
     - suites/ui/admin/rma/managing_return_grace_periods.yml
+    - suites/ui/admin/rma/managing_seasonal_return_deadlines.yml
     - suites/ui/admin/rma/managing_address_in_configuration.yml

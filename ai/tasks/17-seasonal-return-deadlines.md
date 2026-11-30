@@ -2,11 +2,11 @@
 
 **Goal:** Let an admin define seasonal rules (for example "Christmas 2026"). Orders placed in a date window, in selected channels, get a longer return deadline on selected return reasons. The deadline is expressed either as a total number of days since the first shipment or as a fixed "return until" date.
 
-- Status: **planned**
+- Status: **implemented** (see ADR 0015)
 - Target line: `1.4`, released as `1.4.0-rc.3`, then forward-ported to `2.0`
 - Tracking issue: [mad-coders/sylius-rma-plugin#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)
 - Builds on: the per-order grace periods of task 16 / [ADR 0014](../../docs/adr-log/0014-per-order-grace-periods.md)
-- Decision record: ADR 0015 (to be written with the implementation)
+- Decision record: [ADR 0015](../../docs/adr-log/0015-seasonal-return-deadlines.md)
 
 ## Confirmed decisions
 

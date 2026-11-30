@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Saisonale Rückgabefristen'
+        new_seasonal_return_deadline: 'Neue saisonale Rückgabefrist'
+        edit_seasonal_return_deadline: 'Saisonale Rückgabefrist bearbeiten'
         order_return_reasons: Rücksendegründe
         return_reason_list: Rücksendegründe
         new_order_return_reason: 'Neuer Rücksendegrund'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Bitte drucken und unterschreiben Sie das erstellte Formular. Das Formular muss der Rücksendung beigelegt werden'
             configuration_updated: 'Konfiguration aktualisiert'
     admin:
+        seasonal_deadline:
+            menu: 'Saisonale Rückgabefristen'
+            subheader: 'Längere Rückgabefristen für Bestellungen aus einer Saison'
+            panel_label: 'Saisonal: %name%'
+            grid:
+                placement_window: 'Bestellt'
+                deadline: 'Rückgabefrist'
+                days: '%days% Tage'
+                until_date: 'bis %date%'
+            form:
+                header: 'Saisonale Rückgabefrist'
+                description: 'Bestellungen, die in den gewählten Kanälen zwischen den beiden Daten aufgegeben wurden, erhalten für die gewählten Gründe eine längere Rückgabefrist. Eine Regel verkürzt nie die Frist eines Grundes: Es gilt die großzügigste Frist.'
+                name: 'Name'
+                enabled: 'Aktiviert'
+                channels: 'Kanäle'
+                reasons: 'Rückgabegründe'
+                placed_from: 'Bestellt ab'
+                placed_to: 'Bestellt bis'
+                type: 'Art der Frist'
+                days: 'Tage ab Versand (insgesamt)'
+                until_date: 'Rückgabe bis'
+                type_help: 'Tage: Gesamtzahl der Tage ab dem ersten Versand, wie die Frist eines Grundes. Rückgabe bis: der letzte Kalendertag, an dem eine Rückgabe angenommen wird.'
+            type:
+                days: 'Anzahl Tage'
+                until_date: 'Festes Datum'
         grace_period:
             header: 'Fristverlängerungen für Rücksendungen'
             description: 'Geben Sie dieser Bestellung für einen gewählten Grund zusätzliche Tage für die Rücksendung. Andere Bestellungen behalten die Standardfrist.'

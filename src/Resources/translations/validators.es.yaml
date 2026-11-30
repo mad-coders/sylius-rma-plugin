@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Introduce un nombre'
+            channels:
+                min: 'Elige al menos un canal'
+            reasons:
+                min: 'Elige al menos un motivo de devolución'
+            placed_from:
+                not_blank: 'Introduce la primera fecha de pedido'
+            placed_to:
+                not_blank: 'Introduce la última fecha de pedido'
+                before_placed_from: 'La última fecha de pedido no puede ser anterior a la primera'
+            days:
+                range: 'Introduce un número entero de días entre 1 y 365'
+            until_date:
+                not_blank: 'Introduce la fecha límite de devolución'
+                before_placed_to: 'La fecha límite de devolución no puede ser anterior a la última fecha de pedido'
+            type:
+                invalid: 'Elige un tipo de plazo'
+            code:
+                unique: 'Este código ya lo usa otro plazo de devolución de temporada'
         grace_period:
             reason:
                 not_blank: 'Elige un motivo'
