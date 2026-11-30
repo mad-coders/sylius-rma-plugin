@@ -58,14 +58,16 @@ jobs:
               run: make ecs
 
     unit:
-        name: Unit tests (PHPUnit) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
+        name: Unit tests (PHPUnit) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }}${{ matrix.deps == 'lowest' && ', lowest deps' || '' }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
                 include:
-                    - { php: "8.2", sylius: "2.2" }
-                    - { php: "8.3", sylius: "2.3" }
+                    - { php: "8.2", sylius: "2.2", deps: "" }
+                    - { php: "8.3", sylius: "2.3", deps: "" }
+                    # The declared minimum versions (composer --prefer-lowest), see #92.
+                    - { php: "8.2", sylius: "2.2", deps: "lowest" }
         steps:
             - uses: actions/checkout@v4
 
@@ -74,7 +76,7 @@ jobs:
                   php-version: "${{ matrix.php }}"
                   platform-php: "${{ matrix.php }}.0"
                   sylius-version: "${{ matrix.sylius }}"
-                  composer-options: "--no-scripts"
+                  composer-options: "--no-scripts${{ matrix.deps == 'lowest' && ' --prefer-lowest' || '' }}"
 
             - name: PHPUnit
               run: make phpunit
@@ -118,14 +120,16 @@ jobs:
               run: make fixtures-test
 
     behat:
-        name: Behat (non-JavaScript) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
+        name: Behat (non-JavaScript) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }}${{ matrix.deps == 'lowest' && ', lowest deps' || '' }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
                 include:
-                    - { php: "8.2", sylius: "2.2" }
-                    - { php: "8.3", sylius: "2.3" }
+                    - { php: "8.2", sylius: "2.2", deps: "" }
+                    - { php: "8.3", sylius: "2.3", deps: "" }
+                    # The declared minimum versions (composer --prefer-lowest), see #92.
+                    - { php: "8.2", sylius: "2.2", deps: "lowest" }
         services:
             # Mirrors docker-compose.yml: MySQL 8 on host port 3307 with root password "rma",
             # so the test app's DATABASE_URL (tests/Application/.env) and the make targets work
@@ -149,6 +153,7 @@ jobs:
                   php-version: "${{ matrix.php }}"
                   platform-php: "${{ matrix.php }}.0"
                   sylius-version: "${{ matrix.sylius }}"
+                  composer-options: "${{ matrix.deps == 'lowest' && '--prefer-lowest' || '' }}"
 
             - name: Setup Node
               uses: actions/setup-node@v4
