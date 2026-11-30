@@ -9,6 +9,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+## [2.0.0-rc.2] - 2026-11-30
+
+Second release candidate of the Sylius 2 line: fixes to the admin grace period panel and stricter
+dependency floors. No new Doctrine migration; no configuration or template changes for
+integrators.
+
 ### Fixed
 
 Grace period follow-ups from the 2.0.0-rc.1 review
@@ -641,7 +647,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.2...HEAD
+[2.0.0-rc.2]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...2.0.0-rc.1
 [1.4.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...1.4.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
