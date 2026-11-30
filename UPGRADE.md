@@ -165,7 +165,7 @@ labels no longer changes the shop grid.
 
 # UPGRADE FROM 1.3.x TO 1.4.0
 
-A minor release adding per-order grace periods for return reason deadlines. See
+A minor release adding per-order grace periods and seasonal rules for return reason deadlines. See
 [CHANGELOG.md](CHANGELOG.md) for details.
 
 ```bash
@@ -190,6 +190,15 @@ php bin/console doctrine:migrations:migrate
 Both reference `sylius_order` with `ON DELETE CASCADE`. No existing data changes: orders without a
 grace period behave exactly as before.
 
+`Version20261130000000` (since 1.4.0-rc.3) creates the seasonal return deadline rules:
+
+- `madcoders_rma_seasonal_return_deadline` - one row per rule;
+- `madcoders_rma_seasonal_return_deadline_channels` and
+  `madcoders_rma_seasonal_return_deadline_reasons` - the channels and return reasons of each rule,
+  removed together with the rule, the channel or the reason.
+
+No existing data changes: with no rule defined every order behaves exactly as before.
+
 ### Behaviour changes
 
 - If your application replaced the return deadline checker (`ReturnDeadlineCheckerInterface`, service
@@ -199,6 +208,14 @@ grace period behave exactly as before.
 - `ReturnReasonEligibilityChecker` takes an optional second constructor argument, the
   `ReturnReasonGracePeriodResolverInterface`. Code constructing it with the deadline checker only
   keeps working, without grace periods.
+- Since 1.4.0-rc.3 `ReturnReasonEligibilityChecker` also takes optional third and fourth arguments,
+  the `SeasonalReturnDeadlineResolverInterface` and the plugin `ClockInterface`. Without them
+  seasonal rules are not applied. A replaced deadline checker keeps working, and seasonal rules
+  still apply on top of it: they are checked only when the base deadline (plus grace) has passed.
+- `OrderGracePeriodOverviewProvider` takes an optional fourth argument, the seasonal resolver, and
+  `GracePeriodOverviewRow` has a new optional `seasonalRule` property.
+- The admin menu "Return Manager" has a new "Seasonal return deadlines" entry
+  (`madcoders_rma_admin_seasonal_return_deadline_index`).
 
 ---
 

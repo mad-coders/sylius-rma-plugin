@@ -9,6 +9,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+### Added
+
+- **Seasonal return deadlines** ([#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)),
+  carried up from 1.4.0-rc.3: an admin can define rules under **Return Manager > Seasonal return
+  deadlines** so that orders placed between two dates, in chosen channels, get a longer return
+  window on chosen reasons, either as a total number of days since the first shipment (1-365) or
+  as a fixed "return until" date. A rule never shortens a reason's deadline: the most generous
+  deadline applies, and a per-order grace period extends it further. The admin order panel shows
+  the resulting last return day (the last moment a return is accepted, as for grace periods) and
+  names the rule that set it. Rules can be loaded with the new
+  `madcoders_rma_seasonal_return_deadline` fixture. **Run the new migration**
+  (`Version20261130000000`): it creates `madcoders_rma_seasonal_return_deadline` and its channel and
+  reason join tables. See [ADR 0017](docs/adr-log/0017-seasonal-return-deadlines.md).
+
 ## [2.0.0-rc.2] - 2026-11-30
 
 Second release candidate of the Sylius 2 line: fixes to the admin grace period panel and stricter
@@ -171,6 +185,38 @@ Coming from an older 1.x release, `doctrine:migrations:migrate` also runs
   ([#26](https://github.com/mad-coders/sylius-rma-plugin/issues/26),
   [#27](https://github.com/mad-coders/sylius-rma-plugin/issues/27),
   [#28](https://github.com/mad-coders/sylius-rma-plugin/issues/28)).
+
+## [1.4.0-rc.3] - 2026-11-30
+
+Third release candidate for the 1.4 line, adding seasonal return deadline rules. Ships one Doctrine
+migration (`Version20261130000000`). Upgrading: see [UPGRADE.md](UPGRADE.md#upgrade-from-13x-to-140).
+
+### Added
+
+- **Seasonal return deadlines** ([#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)):
+  an admin can define rules under **Return Manager > Seasonal return deadlines** so that orders
+  placed between two dates, in chosen channels, get a longer return window on chosen reasons,
+  either as a total number of days since the first shipment (1-365) or as a fixed "return until"
+  date. A rule never shortens a reason's deadline: the most generous deadline applies, and a
+  per-order grace period extends it further. The admin order panel shows the resulting last return
+  day and names the rule that set it. Rules can be loaded with the new
+  `madcoders_rma_seasonal_return_deadline` fixture. **Run the new migration**
+  (`Version20261130000000`): it creates `madcoders_rma_seasonal_return_deadline` and its channel and
+  reason join tables. See [ADR 0017](docs/adr-log/0017-seasonal-return-deadlines.md).
+
+## [1.4.0-rc.2] - 2026-11-30
+
+Second release candidate for the 1.4 line: one shop fix backported from 1.3. No migration, no
+configuration change.
+
+### Fixed
+
+- **Shop error messages no longer show raw translation keys**: four shop flashes (no access to an
+  order or return, not logged in, return in an invalid state, expired session) were added
+  untranslated and rendered as keys such as
+  `madcoders_rma.ui.return.user_not_privileges_to_this_order`. They are now translated, and the
+  three keys that had no translation at all exist in all 8 locales. Backported from the 2.0 line
+  ([#86](https://github.com/mad-coders/sylius-rma-plugin/issues/86)).
 
 ## [1.4.0-rc.1] - 2026-10-08
 
@@ -650,6 +696,8 @@ pre-shipment orders.
 [Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.2...HEAD
 [2.0.0-rc.2]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...2.0.0-rc.1
+[1.4.0-rc.3]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.2...1.4.0-rc.3
+[1.4.0-rc.2]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...1.4.0-rc.2
 [1.4.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...1.4.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.2.0...1.3.0

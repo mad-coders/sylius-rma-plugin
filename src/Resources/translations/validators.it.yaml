@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Inserisci un nome'
+            channels:
+                min: 'Scegli almeno un canale'
+            reasons:
+                min: 'Scegli almeno un motivo di reso'
+            placed_from:
+                not_blank: 'Inserisci la prima data dell''ordine'
+            placed_to:
+                not_blank: 'Inserisci l''ultima data dell''ordine'
+                before_placed_from: 'L''ultima data dell''ordine non può precedere la prima'
+            days:
+                range: 'Inserisci un numero intero di giorni tra 1 e 365'
+            until_date:
+                not_blank: 'Inserisci la data limite per il reso'
+                before_placed_to: 'La data limite per il reso non può precedere l''ultima data dell''ordine'
+            type:
+                invalid: 'Scegli un tipo di termine'
+            code:
+                unique: 'Questo codice è già usato da un altro termine di reso stagionale'
         grace_period:
             reason:
                 not_blank: 'Scegli un motivo'

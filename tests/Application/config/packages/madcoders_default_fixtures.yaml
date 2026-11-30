@@ -50,6 +50,19 @@ sylius_fixtures:
                                 enabled: false
                                 deadline_to_return: 14
 
+                madcoders_rma_seasonal_return_deadline:
+                    options:
+                        custom:
+                            christmas:
+                                code: christmas
+                                name: "Christmas: return until the end of January"
+                                placed_from: "first day of november"
+                                placed_to: "last day of december"
+                                type: until_date
+                                until_date: "last day of january next year"
+                                channels: [FASHION_WEB]
+                                reasons: [reason_3]
+
                 madcoders_rma_order_return_consent:
                     options:
                         custom:

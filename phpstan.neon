@@ -42,6 +42,23 @@ parameters:
             paths:
                 - src/Entity/OrderReturnReasonGracePeriod.php
                 - src/Entity/OrderReturnReasonGracePeriodLog.php
+                - src/Entity/SeasonalReturnDeadline.php
+        # The same check for the rule's to-many associations (channels, reasons), typed as
+        # collections of the resource interfaces.
+        -
+            identifier: doctrine.associationType
+            message: '#^Property .+ type mapping mismatch: property can contain Doctrine\\Common\\Collections\\Collection<\(int\|string\), .+Interface> but database expects .+\.$#'
+            paths:
+                - src/Entity/SeasonalReturnDeadline.php
+
+        # The seasonal return deadline rule (#99) is bound directly to the admin form, which writes
+        # null into an empty field before validation rejects it, so its required columns are
+        # nullable in PHP. Only the "nullable property vs. NOT NULL column" form is ignored.
+        -
+            identifier: doctrine.columnType
+            message: '#^Property .+ type mapping mismatch: property can contain .+\|null but database expects [^|]+\.$#'
+            paths:
+                - src/Entity/SeasonalReturnDeadline.php
 
         -
             identifier: generics.notGeneric

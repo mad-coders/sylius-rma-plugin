@@ -27,9 +27,14 @@
                     <td {{ sylius_test_html_attribute('grace-period-extra-days', row.reason.code) }}>
                         {{ row.extraDays ?? 'madcoders_rma.admin.grace_period.none'|trans }}
                     </td>
-                    <td>
+                    <td {{ sylius_test_html_attribute('grace-period-last-return-day', row.reason.code) }}>
                         {% if row.lastReturnDay is not null %}
                             {{ row.lastReturnDay|date('Y-m-d') }}
+                            {% if row.seasonalRule is not null %}
+                                <span class="badge bg-azure-lt ms-1" {{ sylius_test_html_attribute('grace-period-seasonal-rule', row.reason.code) }}>
+                                    {{ 'madcoders_rma.admin.seasonal_deadline.panel_label'|trans({'%name%': row.seasonalRule.name}) }}
+                                </span>
+                            {% endif %}
                         {% else %}
                             {{ 'madcoders_rma.admin.grace_period.not_shipped'|trans }}
                         {% endif %}

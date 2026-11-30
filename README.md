@@ -20,6 +20,8 @@ form and submit a return request from a delivered order.
 - merchant-defined return reasons, optionally limited by time since shipment
 - per-order grace periods: an admin can give one order extra days on a return reason (see
   [below](#per-order-return-grace-periods))
+- seasonal return deadlines: orders placed in a date window get a longer return window on chosen
+  reasons (see [below](#seasonal-return-deadlines))
 - merchant-defined terms and conditions the customer must accept before submitting the form
 - return management area in the Sylius admin
 
@@ -235,6 +237,28 @@ Grace periods are stored in their own tables (run the plugin migrations). If you
 deadline checker (`ReturnDeadlineCheckerInterface`), implement
 [`GraceAwareReturnDeadlineCheckerInterface`](src/Services/Reason/GraceAwareReturnDeadlineCheckerInterface.php)
 for grace periods to apply; a checker that does not implement it keeps the base deadline.
+
+### Seasonal return deadlines
+
+For a holiday policy such as "everything bought between Black Friday and Christmas can be returned
+until 31 January", open **Return Manager > Seasonal return deadlines** in the Sylius admin and add a
+rule with:
+
+- the channels and the return reasons it applies to;
+- the order placement window ("orders placed from" and "to", both days included), checked against
+  the date the order was placed;
+- the deadline, either a **number of days** (1-365, the total days since the first shipment, like a
+  reason's own deadline) or a **return until** date (the last day a return is accepted).
+
+A rule only ever lengthens a reason's window: for an order placed in the window, the reason is
+offered until the latest of its own deadline and every matching rule. A per-order grace period adds
+its extra days on top of that, and the admin order panel shows the resulting last return day and
+which rule set it. Disabling or deleting a rule returns the orders to their normal deadline
+immediately. Like grace periods, rules never make an unshipped, unfulfilled or fully returned order
+returnable, and never re-enable a disabled reason.
+
+Rules are stored in their own tables (run the plugin migrations). The fixture
+`madcoders_rma_seasonal_return_deadline` can create them, e.g. for a demo store.
 
 ## Returns state machine
 

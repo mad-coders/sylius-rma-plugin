@@ -32,6 +32,7 @@ Architects of this package:
             <argument type="service" id="madcoders_rma.repository.order_return_reason" />
             <argument type="service" id="madcoders_rma.repository.order_return_reason_grace_period" />
             <argument type="service" id="madcoders_rma.repository.order_return_reason_grace_period_log" />
+            <argument type="service" id="madcoders.sylius_rma_plugin.services.reason.seasonal_return_deadline_resolver" />
         </service>
 
         <service id="madcoders.sylius_rma_plugin.services.grace_period.panel_view_builder"

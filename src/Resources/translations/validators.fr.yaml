@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Veuillez saisir un nom'
+            channels:
+                min: 'Veuillez choisir au moins un canal'
+            reasons:
+                min: 'Veuillez choisir au moins un motif de retour'
+            placed_from:
+                not_blank: 'Veuillez saisir la première date de commande'
+            placed_to:
+                not_blank: 'Veuillez saisir la dernière date de commande'
+                before_placed_from: 'La dernière date de commande ne peut pas précéder la première'
+            days:
+                range: 'Veuillez saisir un nombre entier de jours entre 1 et 365'
+            until_date:
+                not_blank: 'Veuillez saisir la date limite de retour'
+                before_placed_to: 'La date limite de retour ne peut pas précéder la dernière date de commande'
+            type:
+                invalid: 'Veuillez choisir un type de délai'
+            code:
+                unique: 'Ce code est déjà utilisé par un autre délai de retour saisonnier'
         grace_period:
             reason:
                 not_blank: 'Veuillez choisir un motif'

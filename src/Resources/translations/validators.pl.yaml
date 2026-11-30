@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Podaj nazwę'
+            channels:
+                min: 'Wybierz co najmniej jeden kanał'
+            reasons:
+                min: 'Wybierz co najmniej jeden powód zwrotu'
+            placed_from:
+                not_blank: 'Podaj pierwszą datę złożenia zamówienia'
+            placed_to:
+                not_blank: 'Podaj ostatnią datę złożenia zamówienia'
+                before_placed_from: 'Ostatnia data złożenia zamówienia nie może być wcześniejsza niż pierwsza'
+            days:
+                range: 'Podaj liczbę całkowitą dni od 1 do 365'
+            until_date:
+                not_blank: 'Podaj datę, do której można zwrócić towar'
+                before_placed_to: 'Data zwrotu nie może być wcześniejsza niż ostatnia data złożenia zamówienia'
+            type:
+                invalid: 'Wybierz rodzaj terminu'
+            code:
+                unique: 'Ten kod jest już używany przez inny sezonowy termin zwrotu'
         grace_period:
             reason:
                 not_blank: 'Wybierz powód'

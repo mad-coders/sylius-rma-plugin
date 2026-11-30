@@ -87,6 +87,23 @@ class GracePeriodContext implements Context
     }
 
     /**
+     * @Then /^the return reason "([^"]+)" should have its last return day (\d+) days from now set by the seasonal rule "([^"]+)"$/
+     */
+    public function theReturnReasonShouldHaveASeasonalLastReturnDay(string $reasonCode, int $days, string $ruleName): void
+    {
+        Assert::same($this->orderShowPage->getLastReturnDay($reasonCode), (new \DateTimeImmutable(sprintf('+%d days', $days)))->format('Y-m-d'));
+        Assert::same($this->orderShowPage->getSeasonalRuleLabel($reasonCode), sprintf('Seasonal: %s', $ruleName));
+    }
+
+    /**
+     * @Then /^the return reason "([^"]+)" should not show a seasonal rule on the order page$/
+     */
+    public function theReturnReasonShouldNotShowASeasonalRule(string $reasonCode): void
+    {
+        Assert::null($this->orderShowPage->getSeasonalRuleLabel($reasonCode));
+    }
+
+    /**
      * @Then /^the return reason "([^"]+)" should have (\d+) extra days on the order page$/
      */
     public function theReturnReasonShouldHaveExtraDays(string $reasonCode, string $days): void
