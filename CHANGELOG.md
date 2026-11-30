@@ -9,6 +9,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+### Fixed
+
+- **Shop error messages no longer show raw translation keys**: four shop flashes (no access to an
+  order or return, not logged in, return in an invalid state, expired session) were added
+  untranslated and rendered as keys such as
+  `madcoders_rma.ui.return.user_not_privileges_to_this_order`. They are now translated, and the
+  three keys that had no translation at all exist in all 8 locales. Backported from the 2.0 line
+  ([#86](https://github.com/mad-coders/sylius-rma-plugin/issues/86)).
+
 ## [1.3.1] - 2026-10-06
 
 Patch release fixing two admin HTTP 500s on return reason and return consent slugs. Ships one
