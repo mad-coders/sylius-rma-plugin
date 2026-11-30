@@ -29,6 +29,7 @@
         "twig/twig": "^3.21"
     },
     "conflict": {
+        "payum/core": "<1.7.3",
         "symfony/twig-bundle": "<7.3"
     },
     "require-dev": {

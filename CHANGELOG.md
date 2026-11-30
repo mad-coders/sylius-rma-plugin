@@ -33,6 +33,9 @@ Grace period follow-ups from the 2.0.0-rc.1 review
 - CI runs PHPUnit and Behat on the declared minimum versions as well (`--prefer-lowest`, PHP 8.2 +
   Sylius 2.2). The two `@todo` scenarios already passed and are no longer tagged `@todo`. There are
   no `@javascript` scenarios, so CI has no JavaScript Behat job to add.
+- `composer.json` now conflicts with `payum/core <1.7.3`: the lowest-dependency leg found that
+  Payum 1.7.0-1.7.2 (pulled in by Sylius) fatals with `psr/log` 3 (`LoggerExtension::setLogger()`
+  lacks the `void` return type). The conflict keeps shops off that combination as well.
 
 ## [2.0.0-rc.1] - 2026-11-29
 
