@@ -66,12 +66,25 @@ final class SeasonalReturnDeadlineFixtureFactory extends AbstractExampleFactory 
         Assert::isArray($options['channels']);
         Assert::isArray($options['reasons']);
 
+        // Same rules as the admin form (SeasonalReturnDeadlineType::validateRule): an invalid rule
+        // would load fine but never apply.
+        $placedFrom = new \DateTime($options['placed_from']);
+        $placedTo = new \DateTime($options['placed_to']);
+        Assert::false($placedTo->format('Y-m-d') < $placedFrom->format('Y-m-d'), sprintf('Rule "%s": placed_to is before placed_from.', $options['code']));
+        if (SeasonalReturnDeadlineInterface::TYPE_DAYS === $options['type']) {
+            Assert::notNull($options['days'], sprintf('Rule "%s": a "days" rule needs days.', $options['code']));
+            Assert::range($options['days'], SeasonalReturnDeadlineInterface::MIN_DAYS, SeasonalReturnDeadlineInterface::MAX_DAYS);
+        } else {
+            Assert::notNull($options['until_date'], sprintf('Rule "%s": an "until_date" rule needs until_date.', $options['code']));
+            Assert::false((new \DateTime($options['until_date']))->format('Y-m-d') < $placedTo->format('Y-m-d'), sprintf('Rule "%s": until_date is before placed_to.', $options['code']));
+        }
+
         $rule = $this->ruleFactory->createNew();
         $rule->setCode($options['code']);
         $rule->setName($options['name']);
         $rule->setEnabled($options['enabled']);
-        $rule->setPlacedFrom(new \DateTime($options['placed_from']));
-        $rule->setPlacedTo(new \DateTime($options['placed_to']));
+        $rule->setPlacedFrom($placedFrom);
+        $rule->setPlacedTo($placedTo);
         $rule->setType($options['type']);
         $rule->setDays($options['days']);
         $rule->setUntilDate(null === $options['until_date'] ? null : new \DateTime($options['until_date']));

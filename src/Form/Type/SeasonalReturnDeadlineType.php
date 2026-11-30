@@ -103,6 +103,8 @@ final class SeasonalReturnDeadlineType extends AbstractType
             ])
             ->add('type', ChoiceType::class, [
                 'expanded' => true,
+                // A request without the radio group would otherwise map null into setType(string).
+                'empty_data' => SeasonalReturnDeadlineInterface::TYPE_DAYS,
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.type',
                 'choices' => [
                     'madcoders_rma.admin.seasonal_deadline.type.days' => SeasonalReturnDeadlineInterface::TYPE_DAYS,
