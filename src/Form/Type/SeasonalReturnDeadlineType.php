@@ -61,8 +61,8 @@ final class SeasonalReturnDeadlineType extends AbstractType
             ->add('name', TextType::class, [
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.name',
                 'constraints' => [
-                    new NotBlank(['message' => 'madcoders_rma.validator.seasonal_deadline.name.not_blank']),
-                    new Length(['max' => 255]),
+                    new NotBlank(message: 'madcoders_rma.validator.seasonal_deadline.name.not_blank'),
+                    new Length(max: 255),
                 ],
             ])
             ->add('enabled', CheckboxType::class, [
@@ -74,7 +74,7 @@ final class SeasonalReturnDeadlineType extends AbstractType
                 'expanded' => true,
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.channels',
                 'constraints' => [
-                    new Count(['min' => 1, 'minMessage' => 'madcoders_rma.validator.seasonal_deadline.channels.min']),
+                    new Count(min: 1, minMessage: 'madcoders_rma.validator.seasonal_deadline.channels.min'),
                 ],
             ])
             ->add('reasons', EntityType::class, [
@@ -84,21 +84,21 @@ final class SeasonalReturnDeadlineType extends AbstractType
                 'choice_label' => static fn (OrderReturnReasonInterface $reason): string => (string) ($reason->getName() ?? $reason->getCode()),
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.reasons',
                 'constraints' => [
-                    new Count(['min' => 1, 'minMessage' => 'madcoders_rma.validator.seasonal_deadline.reasons.min']),
+                    new Count(min: 1, minMessage: 'madcoders_rma.validator.seasonal_deadline.reasons.min'),
                 ],
             ])
             ->add('placedFrom', DateType::class, [
                 'widget' => 'single_text',
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.placed_from',
                 'constraints' => [
-                    new NotBlank(['message' => 'madcoders_rma.validator.seasonal_deadline.placed_from.not_blank']),
+                    new NotBlank(message: 'madcoders_rma.validator.seasonal_deadline.placed_from.not_blank'),
                 ],
             ])
             ->add('placedTo', DateType::class, [
                 'widget' => 'single_text',
                 'label' => 'madcoders_rma.admin.seasonal_deadline.form.placed_to',
                 'constraints' => [
-                    new NotBlank(['message' => 'madcoders_rma.validator.seasonal_deadline.placed_to.not_blank']),
+                    new NotBlank(message: 'madcoders_rma.validator.seasonal_deadline.placed_to.not_blank'),
                 ],
             ])
             ->add('type', ChoiceType::class, [
@@ -137,8 +137,8 @@ final class SeasonalReturnDeadlineType extends AbstractType
                 'required' => true,
                 'disabled' => $rule instanceof SeasonalReturnDeadlineInterface && null !== $rule->getId(),
                 'constraints' => [
-                    new NotBlank(['message' => 'madcoders_rma.validator.code.not_blank']),
-                    new Length(['max' => 255]),
+                    new NotBlank(message: 'madcoders_rma.validator.code.not_blank'),
+                    new Length(max: 255),
                 ],
             ]);
         });
@@ -162,11 +162,7 @@ final class SeasonalReturnDeadlineType extends AbstractType
         $resolver->setDefaults([
             'data_class' => $this->dataClass,
             'constraints' => [
-                new UniqueEntity([
-                    'fields' => ['code'],
-                    'errorPath' => 'code',
-                    'message' => 'madcoders_rma.validator.seasonal_deadline.code.unique',
-                ]),
+                new UniqueEntity(fields: ['code'], errorPath: 'code', message: 'madcoders_rma.validator.seasonal_deadline.code.unique'),
                 new Callback(self::validateRule(...)),
             ],
         ]);
