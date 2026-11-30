@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Madcoders\SyliusRmaPlugin\Services\GracePeriod;
 
+use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
 use Madcoders\SyliusRmaPlugin\Form\Type\GracePeriodType;
 use Sylius\Component\Core\Model\OrderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -44,7 +45,10 @@ final readonly class GracePeriodPanelViewBuilder
 
         $form = $this->formFactory->create(GracePeriodType::class, null, [
             'action' => $this->router->generate('madcoders_rma_admin_order_grace_period_grant', ['orderId' => $order->getId()]),
-            'reasons' => $this->reasonChoices($rows),
+            'reasons' => GracePeriodReasonPolicy::choices(array_map(
+                static fn (GracePeriodOverviewRow $row): OrderReturnReasonInterface => $row->reason,
+                $rows,
+            )),
         ]);
 
         return [
@@ -54,21 +58,5 @@ final readonly class GracePeriodPanelViewBuilder
             'shipped_at' => $this->overviewProvider->getShippedAt($order),
             'form' => $form->createView(),
         ];
-    }
-
-    /**
-     * @param list<GracePeriodOverviewRow> $rows
-     *
-     * @return array<string, string> reason name => reason code
-     */
-    private function reasonChoices(array $rows): array
-    {
-        $choices = [];
-        foreach ($rows as $row) {
-            $code = (string) $row->reason->getCode();
-            $choices[$row->reason->getName() ?? $code] = $code;
-        }
-
-        return $choices;
     }
 }

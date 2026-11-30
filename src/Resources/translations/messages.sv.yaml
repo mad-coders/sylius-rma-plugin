@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'Den förlängda returtiden har beviljats.'
                 updated: 'Den förlängda returtiden har ändrats.'
                 unchanged: 'Den förlängda returtiden ändrades inte.'
+                concurrent_change: 'Den förlängda returtiden ändrades av någon annan samtidigt. Kontrollera översikten och försök igen.'
                 revoked: 'Den förlängda returtiden har återkallats.'
                 invalid: 'Den förlängda returtiden kunde inte sparas.'
             history:

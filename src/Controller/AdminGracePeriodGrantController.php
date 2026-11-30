@@ -16,10 +16,12 @@ declare(strict_types=1);
 
 namespace Madcoders\SyliusRmaPlugin\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodLogInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
 use Madcoders\SyliusRmaPlugin\Form\Type\GracePeriodType;
 use Madcoders\SyliusRmaPlugin\Services\GracePeriod\GracePeriodManagerInterface;
+use Madcoders\SyliusRmaPlugin\Services\GracePeriod\GracePeriodReasonPolicy;
 use Madcoders\SyliusRmaPlugin\Services\RmaAdminUserData;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Repository\OrderRepositoryInterface;
@@ -63,13 +65,11 @@ final readonly class AdminGracePeriodGrantController
             throw new NotFoundHttpException(sprintf('Order %d has not been found', $orderId));
         }
 
-        $reasons = $this->enabledReasonsByCode();
-        $choices = [];
-        foreach ($reasons as $code => $reason) {
-            $choices[$reason->getName() ?? $code] = $code;
-        }
+        $reasons = $this->grantableReasonsByCode();
 
-        $form = $this->formFactory->create(GracePeriodType::class, null, ['reasons' => $choices]);
+        $form = $this->formFactory->create(GracePeriodType::class, null, [
+            'reasons' => GracePeriodReasonPolicy::choices($reasons),
+        ]);
         $form->handleRequest($request);
 
         if (!$form->isSubmitted() || !$form->isValid()) {
@@ -88,13 +88,20 @@ final readonly class AdminGracePeriodGrantController
         Assert::keyExists($reasons, $data['reason']);
         Assert::regex($data['extraDays'], '/^\d+$/');
 
-        $log = $this->gracePeriodManager->grant(
-            $order,
-            $reasons[$data['reason']],
-            (int) $data['extraDays'],
-            $data['note'],
-            $this->adminUserData->getAdminUserData(),
-        );
+        try {
+            $log = $this->gracePeriodManager->grant(
+                $order,
+                $reasons[$data['reason']],
+                (int) $data['extraDays'],
+                $data['note'],
+                $this->adminUserData->getAdminUserData(),
+            );
+        } catch (UniqueConstraintViolationException) {
+            // Another admin granted a grace period for the same order and reason at the same
+            // moment; the (order, reason) unique index kept one row. Ask to retry rather than
+            // failing with HTTP 500 (#92).
+            return $this->flashRedirect($request, 'error', [$this->translator->trans('madcoders_rma.admin.grace_period.flashes.concurrent_change')], $orderId);
+        }
 
         $message = match ($log?->getAction()) {
             OrderReturnReasonGracePeriodLogInterface::ACTION_GRANTED => 'madcoders_rma.admin.grace_period.flashes.granted',
@@ -108,14 +115,13 @@ final readonly class AdminGracePeriodGrantController
     /**
      * @return array<string, OrderReturnReasonInterface>
      */
-    private function enabledReasonsByCode(): array
+    private function grantableReasonsByCode(): array
     {
         $reasons = [];
         /** @var OrderReturnReasonInterface $reason */
         foreach ($this->reasonRepository->findBy(['enabled' => true], ['position' => 'ASC']) as $reason) {
-            $code = $reason->getCode();
-            if (null !== $code) {
-                $reasons[$code] = $reason;
+            if (GracePeriodReasonPolicy::isGrantable($reason)) {
+                $reasons[(string) $reason->getCode()] = $reason;
             }
         }
 
