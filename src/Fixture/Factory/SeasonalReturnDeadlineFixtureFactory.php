@@ -67,6 +67,8 @@ final class SeasonalReturnDeadlineFixtureFactory extends AbstractExampleFactory 
         Assert::nullOrString($options['until_date']);
         Assert::isArray($options['channels']);
         Assert::isArray($options['reasons']);
+        Assert::minCount($options['channels'], 1, sprintf('Rule "%s": at least one channel is required.', $options['code']));
+        Assert::minCount($options['reasons'], 1, sprintf('Rule "%s": at least one reason is required.', $options['code']));
 
         // Same rules as the admin form (SeasonalReturnDeadlineType::validateRule): an invalid rule
         // would load fine but never apply.
@@ -88,8 +90,10 @@ final class SeasonalReturnDeadlineFixtureFactory extends AbstractExampleFactory 
         $rule->setPlacedFrom($placedFrom);
         $rule->setPlacedTo($placedTo);
         $rule->setType($options['type']);
-        $rule->setDays($options['days']);
-        $rule->setUntilDate(null === $options['until_date'] ? null : new \DateTime($options['until_date']));
+        // Like the admin form, keep only the value that matches the type.
+        $isDays = SeasonalReturnDeadlineInterface::TYPE_DAYS === $options['type'];
+        $rule->setDays($isDays ? $options['days'] : null);
+        $rule->setUntilDate($isDays || null === $options['until_date'] ? null : new \DateTime($options['until_date']));
 
         foreach ($options['channels'] as $channelCode) {
             Assert::string($channelCode);

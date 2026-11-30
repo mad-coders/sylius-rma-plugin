@@ -254,6 +254,29 @@ class ReturnReasonEligibilityCheckerTest extends UnitTestCase
     }
 
     /** @test */
+    function it_never_lets_a_seasonal_rule_offer_a_reason_without_a_deadline()
+    {
+        $shippedAt = new \DateTimeImmutable('2026-12-10 15:00:00');
+        $reasonProphecy = $this->prophesize(OrderReturnReasonInterface::class);
+        $reasonProphecy->getDeadlineToReturn()->willReturn(null);
+        $reason = $reasonProphecy->reveal();
+
+        $shipment = $this->prophesize(ShipmentInterface::class);
+        $shipment->getShippedAt()->willReturn($shippedAt);
+        $order = $this->orderWith($shipment)->reveal();
+
+        $deadlineChecker = $this->prophesize(ReturnDeadlineCheckerInterface::class);
+        $deadlineChecker->isWithinDeadline($reason, $shippedAt)->willReturn(false);
+
+        $seasonal = $this->prophesize(SeasonalReturnDeadlineResolverInterface::class);
+        $seasonal->resolve(Argument::cetera())->shouldNotBeCalled();
+
+        $checker = new ReturnReasonEligibilityChecker($deadlineChecker->reveal(), null, $seasonal->reveal(), $this->clockAt('2027-01-20'));
+
+        $this->assertFalse($checker->isEligible($order, $reason));
+    }
+
+    /** @test */
     function it_rejects_a_reason_when_no_seasonal_rule_covers_the_order()
     {
         $shippedAt = new \DateTimeImmutable('2026-12-10 15:00:00');
@@ -299,7 +322,10 @@ class ReturnReasonEligibilityCheckerTest extends UnitTestCase
 
     private function reason(): OrderReturnReasonInterface
     {
-        return $this->prophesize(OrderReturnReasonInterface::class)->reveal();
+        $reason = $this->prophesize(OrderReturnReasonInterface::class);
+        $reason->getDeadlineToReturn()->willReturn(14);
+
+        return $reason->reveal();
     }
 
     private function resolverReturning(

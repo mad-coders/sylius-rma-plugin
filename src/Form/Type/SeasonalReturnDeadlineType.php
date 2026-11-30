@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace Madcoders\SyliusRmaPlugin\Form\Type;
 
+use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
 use Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadlineInterface;
 use Sylius\Bundle\ChannelBundle\Form\Type\ChannelChoiceType;
@@ -79,6 +81,10 @@ final class SeasonalReturnDeadlineType extends AbstractType
             ])
             ->add('reasons', EntityType::class, [
                 'class' => $this->reasonClass,
+                // A reason without a deadline is never offered, so a rule cannot apply to it.
+                'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
+                    ->createQueryBuilder('reason')
+                    ->andWhere('reason.deadlineToReturn IS NOT NULL'),
                 'multiple' => true,
                 'expanded' => true,
                 'choice_label' => static fn (OrderReturnReasonInterface $reason): string => (string) ($reason->getName() ?? $reason->getCode()),

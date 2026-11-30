@@ -60,6 +60,11 @@ final readonly class ReturnReasonEligibilityChecker implements ReturnReasonEligi
             return true;
         }
 
+        // A reason without a deadline is never offered (#92); a seasonal rule does not change that.
+        if (null === $reason->getDeadlineToReturn()) {
+            return false;
+        }
+
         // A seasonal rule (#99) can only lengthen the window: the most generous deadline wins, so
         // it is checked as an alternative, and per-order grace days extend it as well (ADR 0017).
         $seasonalMatch = $this->seasonalDeadlineResolver?->resolve($order, $reason, $shippedAt);
