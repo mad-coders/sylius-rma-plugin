@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'Die Fristverlängerung wurde gewährt.'
                 updated: 'Die Fristverlängerung wurde geändert.'
                 unchanged: 'Die Fristverlängerung wurde nicht geändert.'
+                concurrent_change: 'Die Fristverlängerung wurde gleichzeitig von jemand anderem geändert. Bitte prüfen Sie die Übersicht und versuchen Sie es erneut.'
                 revoked: 'Die Fristverlängerung wurde widerrufen.'
                 invalid: 'Die Fristverlängerung konnte nicht gespeichert werden.'
             history:

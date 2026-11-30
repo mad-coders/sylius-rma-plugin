@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'Den forlængede returfrist er givet.'
                 updated: 'Den forlængede returfrist er ændret.'
                 unchanged: 'Den forlængede returfrist blev ikke ændret.'
+                concurrent_change: 'Den forlængede returfrist blev ændret af en anden på samme tid. Tjek oversigten, og prøv igen.'
                 revoked: 'Den forlængede returfrist er tilbagekaldt.'
                 invalid: 'Den forlængede returfrist kunne ikke gemmes.'
             history:

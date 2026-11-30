@@ -56,20 +56,43 @@ final readonly class OrderGracePeriodOverviewProvider
         $shippedAt = $this->getShippedAt($order);
         $rows = [];
         /** @var OrderReturnReasonInterface $reason */
-        foreach ($this->reasonRepository->findBy(['enabled' => true], ['position' => 'ASC']) as $reason) {
-            $baseDays = $reason->getDeadlineToReturn() ?? 0;
+        foreach ($this->reasonRepository->findBy([], ['position' => 'ASC']) as $reason) {
             $gracePeriod = $gracePeriods[(string) $reason->getCode()] ?? null;
-            $totalDays = $baseDays + ($gracePeriod?->getExtraDays() ?? 0);
+            $grantable = GracePeriodReasonPolicy::isGrantable($reason);
 
+            // Grantable reasons are listed for granting; any other reason only while it has a
+            // grace period for this order (e.g. the reason was disabled since), so it can still
+            // be revoked (#92).
+            if (!$grantable && null === $gracePeriod) {
+                continue;
+            }
+
+            $deadline = $reason->getDeadlineToReturn();
             $rows[] = new GracePeriodOverviewRow(
                 $reason,
-                $baseDays,
+                $deadline ?? 0,
                 $gracePeriod,
-                $shippedAt?->add(new \DateInterval(sprintf('P%dD', $totalDays))),
+                null === $deadline || null === $shippedAt
+                    ? null
+                    : self::lastReturnDay($shippedAt, $deadline + ($gracePeriod?->getExtraDays() ?? 0)),
+                $grantable,
             );
         }
 
         return $rows;
+    }
+
+    /**
+     * The last calendar day a return is still accepted, by the same rule as
+     * ElapsedDaysReturnDeadlineChecker: allowed while the whole days elapsed since shipment do not
+     * exceed the total, i.e. until one second before (total + 1) days after shipment (#92).
+     */
+    public static function lastReturnDay(\DateTimeImmutable $shippedAt, int $totalDays): \DateTimeImmutable
+    {
+        return $shippedAt
+            ->add(new \DateInterval(sprintf('P%dD', $totalDays + 1)))
+            ->sub(new \DateInterval('PT1S'))
+        ;
     }
 
     /**

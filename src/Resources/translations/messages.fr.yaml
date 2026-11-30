@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'Le délai supplémentaire a été accordé.'
                 updated: 'Le délai supplémentaire a été modifié.'
                 unchanged: 'Le délai supplémentaire n''a pas été modifié.'
+                concurrent_change: 'Le délai supplémentaire a été modifié par quelqu''un d''autre au même moment. Vérifiez le panneau et réessayez.'
                 revoked: 'Le délai supplémentaire a été révoqué.'
                 invalid: 'Le délai supplémentaire n''a pas pu être enregistré.'
             history:

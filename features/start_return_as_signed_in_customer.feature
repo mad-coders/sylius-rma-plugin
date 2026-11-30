@@ -25,5 +25,5 @@ Feature: Submitting return form as guest
             And this order has already been shipped
             And the order's state is "fulfilled"
 
-        @ui @todo
+        @ui
         Scenario: I can submit return form as signed in customer by "Your order returns" from customer board

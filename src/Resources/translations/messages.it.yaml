@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'La proroga è stata concessa.'
                 updated: 'La proroga è stata modificata.'
                 unchanged: 'La proroga non è stata modificata.'
+                concurrent_change: 'La proroga è stata modificata da qualcun altro nello stesso momento. Controlla il pannello e riprova.'
                 revoked: 'La proroga è stata revocata.'
                 invalid: 'Non è stato possibile salvare la proroga.'
             history:

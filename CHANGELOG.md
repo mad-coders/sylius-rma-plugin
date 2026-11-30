@@ -9,6 +9,35 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+### Fixed
+
+Grace period follow-ups from the 2.0.0-rc.1 review
+([#92](https://github.com/mad-coders/sylius-rma-plugin/issues/92)); the same behaviour exists on
+1.4.0-rc.1:
+
+- **No grace periods on reasons without a deadline**: such a reason is never offered to customers
+  whatever the extra days, so the admin panel no longer offers it for a grant (and the grant
+  endpoint rejects it).
+- **"Last return day" matches the deadline check**: returns are accepted until the whole days
+  elapsed since shipment exceed the total, so the panel now shows the day that last moment falls
+  on (one day later than before for most shipping times).
+- **Reasons with the same name stay selectable**: the grant form appends the reason code to the
+  label when two reasons share a name (they previously collapsed into one choice).
+- **Grace periods on disabled reasons can be revoked**: the panel keeps listing a reason that has a
+  grace period for the order after the reason was disabled.
+- **Concurrent grants no longer fail with HTTP 500**: when two admins grant a grace period for the
+  same order and reason at once, the second sees a "try again" message.
+
+### Tests
+
+- CI also runs PHPUnit on the declared minimum versions (`--prefer-lowest`, PHP 8.2 + Sylius 2.2).
+  Behat has no such leg: at the lowest versions the test tooling itself breaks (API Platform 4.2.1
+  vs Sylius 2.2 wiring, the oldest Behat/FriendsOfBehat skipping argument transformers). The two `@todo` scenarios already passed and are no longer tagged `@todo`. There are
+  no `@javascript` scenarios, so CI has no JavaScript Behat job to add.
+- `composer.json` now conflicts with `payum/core <1.7.3`: the lowest-dependency leg found that
+  Payum 1.7.0-1.7.2 (pulled in by Sylius) fatals with `psr/log` 3 (`LoggerExtension::setLogger()`
+  lacks the `void` return type). The conflict keeps shops off that combination as well.
+
 ## [2.0.0-rc.1] - 2026-11-29
 
 First release candidate of the Sylius 2 line: the plugin runs on Sylius 2.2 (PHP 8.2+) and

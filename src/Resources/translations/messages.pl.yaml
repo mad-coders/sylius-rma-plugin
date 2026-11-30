@@ -127,6 +127,7 @@ madcoders_rma:
                 granted: 'Dodatkowy czas został przyznany.'
                 updated: 'Dodatkowy czas został zmieniony.'
                 unchanged: 'Dodatkowy czas nie został zmieniony.'
+                concurrent_change: 'Dodatkowy czas został w tym samym momencie zmieniony przez kogoś innego. Sprawdź panel i spróbuj ponownie.'
                 revoked: 'Dodatkowy czas został cofnięty.'
                 invalid: 'Nie udało się zapisać dodatkowego czasu.'
             history:

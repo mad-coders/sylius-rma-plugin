@@ -21,6 +21,7 @@ use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriod;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodLog;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
 use Madcoders\SyliusRmaPlugin\Services\GracePeriod\OrderGracePeriodOverviewProvider;
+use Madcoders\SyliusRmaPlugin\Services\Reason\ElapsedDaysReturnDeadlineChecker;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
@@ -48,12 +49,65 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
         $this->assertSame(14, $rows[0]->baseDays);
         $this->assertSame($gracePeriod, $rows[0]->gracePeriod);
         $this->assertSame(20, $rows[0]->getExtraDays());
-        $this->assertSame('2026-10-05', $rows[0]->lastReturnDay?->format('Y-m-d'));
+        // 14 + 20 = 34 days: returns are accepted until 2026-10-06 09:59:59
+        $this->assertSame('2026-10-06', $rows[0]->lastReturnDay?->format('Y-m-d'));
+        $this->assertTrue($rows[0]->grantable);
 
         $this->assertSame($wrongSize, $rows[1]->reason);
         $this->assertNull($rows[1]->gracePeriod);
         $this->assertNull($rows[1]->getExtraDays());
-        $this->assertSame('2026-10-01', $rows[1]->lastReturnDay?->format('Y-m-d'));
+        $this->assertSame('2026-10-02', $rows[1]->lastReturnDay?->format('Y-m-d'));
+    }
+
+    /** @test */
+    function it_keeps_a_disabled_reason_with_a_grace_period_so_it_can_be_revoked()
+    {
+        $order = $this->orderShippedAt(new \DateTimeImmutable('2026-09-01 10:00:00'));
+        $disabledWithGrace = $this->reason('discontinued', 14, false);
+        $disabledWithout = $this->reason('legacy', 14, false);
+        $gracePeriod = $this->gracePeriod($order, $disabledWithGrace, 5);
+
+        $rows = $this->provider([$disabledWithGrace, $disabledWithout], [$gracePeriod], [])->getRows($order);
+
+        $this->assertCount(1, $rows);
+        $this->assertSame($disabledWithGrace, $rows[0]->reason);
+        $this->assertSame($gracePeriod, $rows[0]->gracePeriod);
+        $this->assertFalse($rows[0]->grantable);
+    }
+
+    /** @test */
+    function it_does_not_offer_a_reason_without_a_deadline()
+    {
+        $order = $this->orderShippedAt(new \DateTimeImmutable('2026-09-01 10:00:00'));
+        $noDeadline = $this->reason('goodwill', null);
+        $noDeadlineWithGrace = $this->reason('legacy_goodwill', null);
+        $gracePeriod = $this->gracePeriod($order, $noDeadlineWithGrace, 10);
+
+        $rows = $this->provider([$noDeadline, $noDeadlineWithGrace], [$gracePeriod], [])->getRows($order);
+
+        // only the one that already has a grace period is listed, for revoking, and it shows
+        // no last return day because the checker never offers a reason without a deadline
+        $this->assertCount(1, $rows);
+        $this->assertSame($noDeadlineWithGrace, $rows[0]->reason);
+        $this->assertFalse($rows[0]->grantable);
+        $this->assertNull($rows[0]->lastReturnDay);
+    }
+
+    /** @test */
+    function its_last_return_day_is_the_last_day_the_deadline_checker_accepts()
+    {
+        $checker = new ElapsedDaysReturnDeadlineChecker();
+        $reason = $this->reason('damaged', 14);
+        $now = new \DateTimeImmutable();
+
+        // shipped so that the last accepted moment is one minute from now: still accepted
+        $shippedAt = $now->sub(new \DateInterval('P15D'))->add(new \DateInterval('PT1M'));
+        $this->assertTrue($checker->isWithinDeadlineWithGrace($reason, $shippedAt, 0));
+        $lastReturnDay = OrderGracePeriodOverviewProvider::lastReturnDay($shippedAt, 14);
+        $this->assertSame($now->add(new \DateInterval('PT1M'))->sub(new \DateInterval('PT1S'))->format('Y-m-d H:i:s'), $lastReturnDay->format('Y-m-d H:i:s'));
+
+        // one minute past that moment: rejected
+        $this->assertFalse($checker->isWithinDeadlineWithGrace($reason, $now->sub(new \DateInterval('P15D'))->sub(new \DateInterval('PT1M')), 0));
     }
 
     /** @test */
@@ -97,7 +151,7 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
     private function provider(array $reasons, array $gracePeriods, array $history): OrderGracePeriodOverviewProvider
     {
         $reasonRepository = $this->prophesize(RepositoryInterface::class);
-        $reasonRepository->findBy(['enabled' => true], ['position' => 'ASC'])->willReturn($reasons);
+        $reasonRepository->findBy([], ['position' => 'ASC'])->willReturn($reasons);
 
         $gracePeriodRepository = $this->prophesize(RepositoryInterface::class);
         $gracePeriodRepository->findBy(\Prophecy\Argument::any())->willReturn($gracePeriods);
@@ -123,11 +177,12 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
         return $order->reveal();
     }
 
-    private function reason(string $code, int $deadlineToReturn): OrderReturnReasonInterface
+    private function reason(string $code, ?int $deadlineToReturn, bool $enabled = true): OrderReturnReasonInterface
     {
         $reason = $this->prophesize(OrderReturnReasonInterface::class);
         $reason->getCode()->willReturn($code);
         $reason->getDeadlineToReturn()->willReturn($deadlineToReturn);
+        $reason->isEnabled()->willReturn($enabled);
 
         return $reason->reveal();
     }

@@ -29,6 +29,9 @@ final readonly class GracePeriodOverviewRow
         public int $baseDays,
         public ?OrderReturnReasonGracePeriodInterface $gracePeriod,
         public ?\DateTimeImmutable $lastReturnDay,
+        // false for a reason that is disabled or has no deadline: listed only so its existing
+        // grace period can be revoked, never offered for a new grant (#92)
+        public bool $grantable = true,
     ) {
     }
 

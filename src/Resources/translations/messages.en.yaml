@@ -145,6 +145,7 @@ madcoders_rma:
                 granted: 'The grace period has been granted.'
                 updated: 'The grace period has been changed.'
                 unchanged: 'The grace period was not changed.'
+                concurrent_change: 'The grace period was changed by someone else at the same moment. Check the panel and try again.'
                 revoked: 'The grace period has been revoked.'
                 invalid: 'The grace period could not be saved.'
             history:
