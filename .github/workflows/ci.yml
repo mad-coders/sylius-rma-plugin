@@ -120,16 +120,18 @@ jobs:
               run: make fixtures-test
 
     behat:
-        name: Behat (non-JavaScript) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }}${{ matrix.deps == 'lowest' && ', lowest deps' || '' }})
+        name: Behat (non-JavaScript) (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
+            # No --prefer-lowest leg here (unlike the unit job): at the lowest versions the
+            # test tooling itself breaks (API Platform 4.2.1 vs Sylius 2.2 service wiring, the
+            # oldest Behat/FriendsOfBehat not applying argument transformers), which says nothing
+            # about the plugin's runtime floors. See #92.
             matrix:
                 include:
-                    - { php: "8.2", sylius: "2.2", deps: "" }
-                    - { php: "8.3", sylius: "2.3", deps: "" }
-                    # The declared minimum versions (composer --prefer-lowest), see #92.
-                    - { php: "8.2", sylius: "2.2", deps: "lowest" }
+                    - { php: "8.2", sylius: "2.2" }
+                    - { php: "8.3", sylius: "2.3" }
         services:
             # Mirrors docker-compose.yml: MySQL 8 on host port 3307 with root password "rma",
             # so the test app's DATABASE_URL (tests/Application/.env) and the make targets work
@@ -153,7 +155,6 @@ jobs:
                   php-version: "${{ matrix.php }}"
                   platform-php: "${{ matrix.php }}.0"
                   sylius-version: "${{ matrix.sylius }}"
-                  composer-options: "${{ matrix.deps == 'lowest' && '--prefer-lowest' || '' }}"
 
             - name: Setup Node
               uses: actions/setup-node@v4
