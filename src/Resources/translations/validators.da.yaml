@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Angiv et navn'
+            channels:
+                min: 'Vælg mindst én kanal'
+            reasons:
+                min: 'Vælg mindst én returårsag'
+            placed_from:
+                not_blank: 'Angiv den første ordredato'
+            placed_to:
+                not_blank: 'Angiv den sidste ordredato'
+                before_placed_from: 'Den sidste ordredato kan ikke ligge før den første'
+            days:
+                range: 'Angiv et helt antal dage mellem 1 og 365'
+            until_date:
+                not_blank: 'Angiv datoen for seneste retur'
+                before_placed_to: 'Returdatoen kan ikke ligge før den sidste ordredato'
+            type:
+                invalid: 'Vælg en fristtype'
+            code:
+                unique: 'Koden bruges allerede af en anden sæsonbestemt returfrist'
         grace_period:
             reason:
                 not_blank: 'Vælg en årsag'

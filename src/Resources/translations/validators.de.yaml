@@ -1,5 +1,26 @@
 madcoders_rma:
     validator:
+        seasonal_deadline:
+            name:
+                not_blank: 'Bitte geben Sie einen Namen ein'
+            channels:
+                min: 'Bitte wählen Sie mindestens einen Kanal'
+            reasons:
+                min: 'Bitte wählen Sie mindestens einen Rückgabegrund'
+            placed_from:
+                not_blank: 'Bitte geben Sie das erste Bestelldatum ein'
+            placed_to:
+                not_blank: 'Bitte geben Sie das letzte Bestelldatum ein'
+                before_placed_from: 'Das letzte Bestelldatum darf nicht vor dem ersten liegen'
+            days:
+                range: 'Bitte geben Sie eine ganze Zahl von Tagen zwischen 1 und 365 ein'
+            until_date:
+                not_blank: 'Bitte geben Sie das Datum ein, bis zu dem zurückgegeben werden kann'
+                before_placed_to: 'Das Rückgabedatum darf nicht vor dem letzten Bestelldatum liegen'
+            type:
+                invalid: 'Bitte wählen Sie die Art der Frist'
+            code:
+                unique: 'Dieser Code wird bereits von einer anderen saisonalen Rückgabefrist verwendet'
         grace_period:
             reason:
                 not_blank: 'Bitte wählen Sie einen Grund'

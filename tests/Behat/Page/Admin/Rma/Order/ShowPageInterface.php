@@ -30,6 +30,16 @@ interface ShowPageInterface extends SymfonyPageInterface
     public function getExtraDays(string $reasonCode): string;
 
     /**
+     * The last return day (Y-m-d) shown for the reason.
+     */
+    public function getLastReturnDay(string $reasonCode): string;
+
+    /**
+     * The seasonal rule label shown next to the last return day, or null when none applies.
+     */
+    public function getSeasonalRuleLabel(string $reasonCode): ?string;
+
+    /**
      * @return list<string> history entry texts, newest first
      */
     public function getHistoryEntries(): array;

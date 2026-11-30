@@ -20,7 +20,10 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriod;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodLog;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
+use Madcoders\SyliusRmaPlugin\Entity\SeasonalReturnDeadline;
 use Madcoders\SyliusRmaPlugin\Services\GracePeriod\OrderGracePeriodOverviewProvider;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalDeadlineMatch;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalReturnDeadlineResolverInterface;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
@@ -54,6 +57,35 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
         $this->assertNull($rows[1]->gracePeriod);
         $this->assertNull($rows[1]->getExtraDays());
         $this->assertSame('2026-10-01', $rows[1]->lastReturnDay?->format('Y-m-d'));
+    }
+
+    /** @test */
+    function it_shows_the_seasonal_last_return_day_and_rule_only_when_the_rule_is_more_generous()
+    {
+        $shippedAt = new \DateTimeImmutable('2026-12-10 10:00:00');
+        $order = $this->orderShippedAt($shippedAt);
+        $damaged = $this->reason('damaged', 14);
+        $wrongSize = $this->reason('wrong_size', 90);
+        $gracePeriod = $this->gracePeriod($order, $damaged, 5);
+
+        $rule = new SeasonalReturnDeadline();
+        $rule->setName('Christmas');
+        $lastDay = new \DateTimeImmutable('2027-01-31 00:00:00');
+        $match = new SeasonalDeadlineMatch($rule, $lastDay, $lastDay->modify('+1 day'));
+
+        $seasonal = $this->prophesize(SeasonalReturnDeadlineResolverInterface::class);
+        $seasonal->resolve($order, $damaged, $shippedAt)->willReturn($match);
+        $seasonal->resolve($order, $wrongSize, $shippedAt)->willReturn($match);
+
+        $rows = $this->provider([$damaged, $wrongSize], [$gracePeriod], [], $seasonal->reveal())->getRows($order);
+
+        // Base 14 days would end on 2026-12-29; the seasonal 2027-01-31 wins and the grace adds 5.
+        $this->assertSame('2027-02-05', $rows[0]->lastReturnDay?->format('Y-m-d'));
+        $this->assertSame($rule, $rows[0]->seasonalRule);
+
+        // Base 90 days (2027-03-10) is already later than the seasonal date, so the rule is not shown.
+        $this->assertSame('2027-03-10', $rows[1]->lastReturnDay?->format('Y-m-d'));
+        $this->assertNull($rows[1]->seasonalRule);
     }
 
     /** @test */
@@ -94,8 +126,12 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
      * @param OrderReturnReasonGracePeriod[] $gracePeriods
      * @param OrderReturnReasonGracePeriodLog[] $history
      */
-    private function provider(array $reasons, array $gracePeriods, array $history): OrderGracePeriodOverviewProvider
-    {
+    private function provider(
+        array $reasons,
+        array $gracePeriods,
+        array $history,
+        ?SeasonalReturnDeadlineResolverInterface $seasonalResolver = null,
+    ): OrderGracePeriodOverviewProvider {
         $reasonRepository = $this->prophesize(RepositoryInterface::class);
         $reasonRepository->findBy(['enabled' => true], ['position' => 'ASC'])->willReturn($reasons);
 
@@ -109,6 +145,7 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
             $reasonRepository->reveal(),
             $gracePeriodRepository->reveal(),
             $logRepository->reveal(),
+            $seasonalResolver,
         );
     }
 

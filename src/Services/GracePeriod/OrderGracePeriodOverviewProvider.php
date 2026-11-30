@@ -19,6 +19,8 @@ namespace Madcoders\SyliusRmaPlugin\Services\GracePeriod;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonGracePeriodLogInterface;
 use Madcoders\SyliusRmaPlugin\Entity\OrderReturnReasonInterface;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalDeadlineMatch;
+use Madcoders\SyliusRmaPlugin\Services\Reason\SeasonalReturnDeadlineResolverInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
@@ -39,6 +41,7 @@ final readonly class OrderGracePeriodOverviewProvider
         private RepositoryInterface $reasonRepository,
         private RepositoryInterface $gracePeriodRepository,
         private RepositoryInterface $gracePeriodLogRepository,
+        private ?SeasonalReturnDeadlineResolverInterface $seasonalDeadlineResolver = null,
     ) {
     }
 
@@ -59,14 +62,31 @@ final readonly class OrderGracePeriodOverviewProvider
         foreach ($this->reasonRepository->findBy(['enabled' => true], ['position' => 'ASC']) as $reason) {
             $baseDays = $reason->getDeadlineToReturn() ?? 0;
             $gracePeriod = $gracePeriods[(string) $reason->getCode()] ?? null;
-            $totalDays = $baseDays + ($gracePeriod?->getExtraDays() ?? 0);
+            $graceDays = $gracePeriod?->getExtraDays() ?? 0;
 
-            $rows[] = new GracePeriodOverviewRow(
-                $reason,
-                $baseDays,
-                $gracePeriod,
-                $shippedAt?->add(new \DateInterval(sprintf('P%dD', $totalDays))),
-            );
+            if (null === $shippedAt) {
+                $rows[] = new GracePeriodOverviewRow($reason, $baseDays, $gracePeriod, null);
+
+                continue;
+            }
+
+            // Same rule as the eligibility check: the later of the base deadline and the most
+            // generous seasonal rule (#99), extended by the grace days either way.
+            $lastReturnDay = SeasonalDeadlineMatch::addDays($shippedAt, $baseDays + $graceDays);
+            $seasonalMatch = $this->seasonalDeadlineResolver?->resolve($order, $reason, $shippedAt);
+            if (null !== $seasonalMatch && $seasonalMatch->endsBefore > SeasonalDeadlineMatch::addDays($shippedAt, $baseDays + 1)) {
+                $rows[] = new GracePeriodOverviewRow(
+                    $reason,
+                    $baseDays,
+                    $gracePeriod,
+                    $seasonalMatch->getLastReturnDay($graceDays),
+                    $seasonalMatch->rule,
+                );
+
+                continue;
+            }
+
+            $rows[] = new GracePeriodOverviewRow($reason, $baseDays, $gracePeriod, $lastReturnDay);
         }
 
         return $rows;

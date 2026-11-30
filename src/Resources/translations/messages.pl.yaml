@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Sezonowe terminy zwrotów'
+        new_seasonal_return_deadline: 'Nowy sezonowy termin zwrotu'
+        edit_seasonal_return_deadline: 'Edytuj sezonowy termin zwrotu'
         order_return_reasons: 'Powody zwrotu zamówień'
         return_reason_list: 'Powody zwrotu zamówień'
         new_order_return_reason: 'Nowy powód zwrotu'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Wydrukuj i podpisz wygenerowany formularz. Formularz musi być dołączony do przesyłki zwrotnej'
             configuration_updated: 'Konfiguracja została zaktualizowana'
     admin:
+        seasonal_deadline:
+            menu: 'Sezonowe terminy zwrotów'
+            subheader: 'Dłuższy termin zwrotu dla zamówień złożonych w sezonie'
+            panel_label: 'Sezonowy: %name%'
+            grid:
+                placement_window: 'Zamówienia złożone'
+                deadline: 'Termin zwrotu'
+                days: '%days% dni'
+                until_date: 'do %date%'
+            form:
+                header: 'Sezonowy termin zwrotu'
+                description: 'Zamówienia złożone w wybranych kanałach między podanymi datami otrzymują dłuższy termin zwrotu dla wybranych powodów. Reguła nigdy nie skraca terminu powodu: obowiązuje najkorzystniejszy termin.'
+                name: 'Nazwa'
+                enabled: 'Włączona'
+                channels: 'Kanały'
+                reasons: 'Powody zwrotu'
+                placed_from: 'Zamówienia złożone od'
+                placed_to: 'Zamówienia złożone do'
+                type: 'Rodzaj terminu'
+                days: 'Dni od wysyłki (łącznie)'
+                until_date: 'Zwrot do dnia'
+                type_help: 'Dni: łączna liczba dni od pierwszej wysyłki, jak termin powodu. Zwrot do dnia: ostatni dzień kalendarzowy, w którym zwrot jest przyjmowany.'
+            type:
+                days: 'Liczba dni'
+                until_date: 'Stała data'
         grace_period:
             header: 'Dodatkowy czas na zwrot'
             description: 'Przyznaj temu zamówieniu dodatkowe dni na zwrot dla wybranego powodu. Pozostałe zamówienia zachowują standardowy termin.'

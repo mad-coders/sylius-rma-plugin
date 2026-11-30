@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Délais de retour saisonniers'
+        new_seasonal_return_deadline: 'Nouveau délai de retour saisonnier'
+        edit_seasonal_return_deadline: 'Modifier le délai de retour saisonnier'
         order_return_reasons: 'Motifs de retour'
         return_reason_list: 'Motifs de retour'
         new_order_return_reason: 'Nouveau motif de retour'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Veuillez imprimer et signer le formulaire généré. Le formulaire doit être joint au colis de retour'
             configuration_updated: 'Configuration mise à jour'
     admin:
+        seasonal_deadline:
+            menu: 'Délais de retour saisonniers'
+            subheader: 'Délais de retour plus longs pour les commandes passées pendant une saison'
+            panel_label: 'Saisonnier : %name%'
+            grid:
+                placement_window: 'Commandes passées'
+                deadline: 'Délai de retour'
+                days: '%days% jours'
+                until_date: 'jusqu''au %date%'
+            form:
+                header: 'Délai de retour saisonnier'
+                description: 'Les commandes passées sur les canaux choisis entre les deux dates bénéficient d''un délai de retour plus long pour les motifs choisis. Une règle ne raccourcit jamais le délai d''un motif : le délai le plus favorable s''applique.'
+                name: 'Nom'
+                enabled: 'Activé'
+                channels: 'Canaux'
+                reasons: 'Motifs de retour'
+                placed_from: 'Commandes passées à partir du'
+                placed_to: 'Commandes passées jusqu''au'
+                type: 'Type de délai'
+                days: 'Jours depuis l''expédition (total)'
+                until_date: 'Retour jusqu''au'
+                type_help: 'Jours : nombre total de jours depuis la première expédition, comme le délai d''un motif. Retour jusqu''au : le dernier jour calendaire où un retour est accepté.'
+            type:
+                days: 'Nombre de jours'
+                until_date: 'Date fixe'
         grace_period:
             header: 'Délais supplémentaires de retour'
             description: 'Accordez à cette commande des jours supplémentaires pour retourner des articles pour un motif choisi. Les autres commandes conservent le délai standard.'

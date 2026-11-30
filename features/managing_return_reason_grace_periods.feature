@@ -30,6 +30,15 @@ Feature: Managing return grace periods of an order
         And the latest grace period history entry should contain "Carrier delay"
 
     @ui
+    Scenario: The panel shows the last return day set by a seasonal rule
+        Given the order was placed 12 days ago
+        And the order was shipped 10 days ago
+        And there is a seasonal return deadline "Christmas" for orders placed between 20 and 5 days ago giving the return reason "reason_14" until 40 days from now
+        When I open the admin page of the order
+        Then the return reason "reason_14" should have its last return day 40 days from now set by the seasonal rule "Christmas"
+        And the return reason "reason_30" should not show a seasonal rule on the order page
+
+    @ui
     Scenario: Changing an existing grace period
         Given the return reason "reason_14" has a grace period of 10 days for the order
         When I open the admin page of the order

@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Säsongsbaserade returfrister'
+        new_seasonal_return_deadline: 'Ny säsongsbaserad returfrist'
+        edit_seasonal_return_deadline: 'Redigera säsongsbaserad returfrist'
         order_return_reasons: Returorsaker
         return_reason_list: Returorsaker
         new_order_return_reason: 'Ny returorsak'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Skriv ut och skriv under det genererade formuläret. Formuläret måste bifogas returpaketet'
             configuration_updated: 'Konfigurationen har uppdaterats'
     admin:
+        seasonal_deadline:
+            menu: 'Säsongsbaserade returfrister'
+            subheader: 'Längre returfrister för beställningar lagda under en säsong'
+            panel_label: 'Säsong: %name%'
+            grid:
+                placement_window: 'Beställningar lagda'
+                deadline: 'Returfrist'
+                days: '%days% dagar'
+                until_date: 'till och med %date%'
+            form:
+                header: 'Säsongsbaserad returfrist'
+                description: 'Beställningar som läggs i de valda kanalerna mellan de två datumen får en längre returfrist för de valda orsakerna. En regel förkortar aldrig en orsaks egen frist: den generösaste fristen gäller.'
+                name: 'Namn'
+                enabled: 'Aktiverad'
+                channels: 'Kanaler'
+                reasons: 'Returorsaker'
+                placed_from: 'Beställningar lagda från'
+                placed_to: 'Beställningar lagda till'
+                type: 'Typ av frist'
+                days: 'Dagar sedan leverans (totalt)'
+                until_date: 'Retur till och med'
+                type_help: 'Dagar: totalt antal dagar sedan första leveransen, som en orsaks frist. Retur till och med: den sista kalenderdagen då en retur tas emot.'
+            type:
+                days: 'Antal dagar'
+                until_date: 'Fast datum'
         grace_period:
             header: 'Förlängd returtid'
             description: 'Ge den här beställningen extra dagar för retur av en vald anledning. Andra beställningar behåller standardfristen.'

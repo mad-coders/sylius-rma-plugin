@@ -1,5 +1,8 @@
 madcoders_rma:
     ui:
+        seasonal_return_deadlines: 'Plazos de devolución de temporada'
+        new_seasonal_return_deadline: 'Nuevo plazo de devolución de temporada'
+        edit_seasonal_return_deadline: 'Editar plazo de devolución de temporada'
         order_return_reasons: 'Motivos de devolución'
         return_reason_list: 'Motivos de devolución'
         new_order_return_reason: 'Nuevo motivo de devolución'
@@ -108,6 +111,31 @@ madcoders_rma:
             order_return_instruction: 'Imprime y firma el formulario generado. El formulario debe adjuntarse al paquete de devolución'
             configuration_updated: 'Configuración actualizada'
     admin:
+        seasonal_deadline:
+            menu: 'Plazos de devolución de temporada'
+            subheader: 'Plazos de devolución más largos para pedidos realizados en una temporada'
+            panel_label: 'De temporada: %name%'
+            grid:
+                placement_window: 'Pedidos realizados'
+                deadline: 'Plazo de devolución'
+                days: '%days% días'
+                until_date: 'hasta el %date%'
+            form:
+                header: 'Plazo de devolución de temporada'
+                description: 'Los pedidos realizados en los canales elegidos entre las dos fechas obtienen un plazo de devolución más largo para los motivos elegidos. Una regla nunca acorta el plazo de un motivo: se aplica el plazo más favorable.'
+                name: 'Nombre'
+                enabled: 'Activado'
+                channels: 'Canales'
+                reasons: 'Motivos de devolución'
+                placed_from: 'Pedidos realizados desde'
+                placed_to: 'Pedidos realizados hasta'
+                type: 'Tipo de plazo'
+                days: 'Días desde el envío (total)'
+                until_date: 'Devolución hasta'
+                type_help: 'Días: número total de días desde el primer envío, como el plazo de un motivo. Devolución hasta: el último día natural en que se acepta una devolución.'
+            type:
+                days: 'Número de días'
+                until_date: 'Fecha fija'
         grace_period:
             header: 'Prórrogas de devolución'
             description: 'Concede a este pedido días adicionales para devolver artículos por un motivo elegido. Los demás pedidos mantienen el plazo estándar.'
