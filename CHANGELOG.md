@@ -9,6 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+## [1.4.0-rc.3] - 2026-11-30
+
+Third release candidate for the 1.4 line, adding seasonal return deadline rules. Ships one Doctrine
+migration (`Version20261130000000`). Upgrading: see [UPGRADE.md](UPGRADE.md#upgrade-from-13x-to-140).
+
 ### Added
 
 - **Seasonal return deadlines** ([#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)):
@@ -511,7 +516,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.2...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.3...HEAD
+[1.4.0-rc.3]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.2...1.4.0-rc.3
 [1.4.0-rc.2]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...1.4.0-rc.2
 [1.4.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.1...1.4.0-rc.1
 [1.3.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.3.0...1.3.1
