@@ -53,4 +53,7 @@ Confirmed product decisions:
 - Rules apply retroactively: creating a rule after the season covers orders already placed in its
   window, and disabling or deleting a rule immediately returns those orders to their base deadline.
 - The 2.0 line needs its own admin templates (Twig hooks / Sylius 2 grids); the entity, resolver,
-  checker change, form and translations carry over.
+  checker change, form and translations carry over. On 2.0 (where this ADR is 0017; it is 0015
+  on 1.x) the CRUD uses the shared Sylius 2 crud templates without a custom form template, and the
+  order panel shows the seasonal last return day as the last accepted moment
+  (`endsBefore + grace - 1 second`), consistent with the 2.0 grace period panel.

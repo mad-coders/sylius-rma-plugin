@@ -176,8 +176,9 @@ class OrderGracePeriodOverviewProviderTest extends UnitTestCase
         $this->assertSame('2027-02-05 23:59:59', $rows[0]->lastReturnDay?->format('Y-m-d H:i:s'));
         $this->assertSame($rule, $rows[0]->seasonalRule);
 
-        // The base 90 days (until 2027-03-10 09:59:59) is already later, so the rule is not shown.
-        $this->assertSame('2027-03-10', $rows[1]->lastReturnDay?->format('Y-m-d'));
+        // The base 90 days (accepted until 2027-03-11 09:59:59) is already later, so the rule is
+        // not shown.
+        $this->assertSame('2027-03-11 09:59:59', $rows[1]->lastReturnDay?->format('Y-m-d H:i:s'));
         $this->assertNull($rows[1]->seasonalRule);
     }
 

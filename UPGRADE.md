@@ -50,6 +50,10 @@ versions, as 1.4.0-rc.1, so nothing runs twice. Coming from 1.3.0 or older you a
 `Version20260914000000` (return consent slug becomes nullable; empty slugs become NULL), and
 from any 1.3.x `Version20261007000000` (grace period tables).
 
+Since 2.0.0-rc.3 the line also has `Version20261130000000` (seasonal return deadline rules, #99),
+the same version as in 1.4.0-rc.3: it creates `madcoders_rma_seasonal_return_deadline` and its
+channel and reason join tables. Coming from 1.4.0-rc.3 or newer it has already run.
+
 ## Return state machine: winzou to Symfony Workflow
 
 The return lifecycle is a Symfony Workflow named `return_status`
@@ -158,6 +162,10 @@ labels no longer changes the shop grid.
   (`ReturnAddressConfigurator::findReturnAddressForReturnForm()` returns `null`).
 - **Grace period panel:** rendered inline by the `madcoders_rma_grace_period_panel(order)` Twig
   function instead of a `render(controller())` sub-request.
+- **Seasonal return deadlines (since 2.0.0-rc.3):** the admin CRUD uses the shared Sylius 2 crud
+  templates, so the 1.x form template `Admin/SeasonalDeadline/_form.html.twig` does not exist on
+  2.0. The order panel's last return day for a seasonal rule is the last moment a return is
+  accepted, like the grace period days on this line (on 1.x a "days" rule shows the day before).
 - **Admin route prefix:** the plugin's admin routes use the Sylius admin path
   (`/%sylius_admin.path_name%`, i.e. `SYLIUS_ADMIN_ROUTING_PATH_NAME`) instead of a fixed
   `/admin`. With the default `admin` path the URLs are unchanged; with a custom path they move

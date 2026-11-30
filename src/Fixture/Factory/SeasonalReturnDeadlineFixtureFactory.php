@@ -29,6 +29,8 @@ use Webmozart\Assert\Assert;
 /**
  * Creates seasonal return deadline rules (#99). Dates accept anything \DateTimeImmutable parses,
  * so a fixture can use either fixed dates ("2026-11-15") or relative ones ("-10 days").
+ *
+ * @implements ExampleFactoryInterface<SeasonalReturnDeadlineInterface>
  */
 final class SeasonalReturnDeadlineFixtureFactory extends AbstractExampleFactory implements ExampleFactoryInterface
 {
