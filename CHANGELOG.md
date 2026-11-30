@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
-## [2.0.0-rc.1] - 2026-11-28
+## [2.0.0-rc.1] - 2026-11-29
 
 First release candidate of the Sylius 2 line: the plugin runs on Sylius 2.2 (PHP 8.2+) and
 Sylius 2.3 (PHP 8.3+), on Symfony 7.3+. It contains every 1.x fix and feature up to 1.3.1 and
