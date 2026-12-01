@@ -9,6 +9,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
 
 ## [Unreleased]
 
+## [2.0.0-rc.3] - 2026-12-01
+
+Third release candidate of the Sylius 2 line: seasonal return deadline rules, carried up from
+1.4.0-rc.3. Ships one Doctrine migration (`Version20261130000000`, the same version as on 1.4, so
+it never runs twice). Upgrading: see [UPGRADE.md](UPGRADE.md#upgrade-from-1x-to-20).
+
 ### Added
 
 - **Seasonal return deadlines** ([#99](https://github.com/mad-coders/sylius-rma-plugin/issues/99)),
@@ -18,7 +24,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commi
   as a fixed "return until" date. A rule never shortens a reason's deadline: the most generous
   deadline applies, and a per-order grace period extends it further. The admin order panel shows
   the resulting last return day (the last moment a return is accepted, as for grace periods) and
-  names the rule that set it. Rules can be loaded with the new
+  names the rule that set it. A reason without a deadline is never offered, and a rule cannot
+  list one. Rules can be loaded with the new
   `madcoders_rma_seasonal_return_deadline` fixture. **Run the new migration**
   (`Version20261130000000`): it creates `madcoders_rma_seasonal_return_deadline` and its channel and
   reason join tables. See [ADR 0017](docs/adr-log/0017-seasonal-return-deadlines.md).
@@ -693,7 +700,8 @@ pre-shipment orders.
 
 - Initial release of the RMA plugin for Sylius `~1.8 || ~1.9`.
 
-[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.3...HEAD
+[2.0.0-rc.3]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.2...2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/mad-coders/sylius-rma-plugin/compare/2.0.0-rc.1...2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.1...2.0.0-rc.1
 [1.4.0-rc.3]: https://github.com/mad-coders/sylius-rma-plugin/compare/1.4.0-rc.2...1.4.0-rc.3
